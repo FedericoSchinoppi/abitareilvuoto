@@ -1,0 +1,713 @@
+{
+ "nasce-10-corso-como-la-moda-incontra-l-arte": {
+  "riga": 2,
+  "firma": "406f25a21c",
+  "luogo": null,
+  "testo": ""
+ },
+ "concorso-di-idee-finanziato-dai-suoi-soci-per-la-trasformazi": {
+  "riga": 3,
+  "firma": "d48c0696a0",
+  "luogo": null,
+  "testo": ""
+ },
+ "riparte-la-progettazione-del-nuovo-polo-finanziario-nelle-ex": {
+  "riga": 4,
+  "firma": "5662f1cd57",
+  "luogo": "zvaresine",
+  "testo": "Dopo l’annullamento del concorso del 1991, lo Studio Nicolin elabora una nuova proposta per Garibaldi-Repubblica, su un’area più ampia.",
+  "data": "2001-06"
+ },
+ "il-comitato-i-mille-raccoglie-tremila-firme-per-impedire-l-a": {
+  "riga": 5,
+  "firma": "14762579af",
+  "luogo": "stecca",
+  "testo": "Si oppongono al piano di Garibaldi-Repubblica e chiedono di salvare gli edifici storici. Tra questi c’è la Stecca degli Artigiani.",
+  "titolo": "I Mille raccolgono tremila firme contro l’abbattimento di 4 edifici",
+  "scelta": [
+   "Firma",
+   "Non firmare"
+  ],
+  "fx": {
+   "oper": [
+    [
+     3,
+     0,
+     8
+    ],
+    [
+     0,
+     0,
+     -5
+    ]
+   ]
+  }
+ },
+ "approvazione-del-programma-integrato-di-intervento-garibaldi": {
+  "riga": 6,
+  "firma": "a949c34d50",
+  "luogo": "zgaribaldi",
+  "testo": "Il Comune approva il piano che ridisegna una parte di città: torri per uffici, sedi istituzionali, case, negozi e spazi pubblici.",
+  "titolo": "Approvato il Programma integrato di intervento Garibaldi-Repubblica",
+  "data": "2004-01",
+  "fx": {
+   "fam": [
+    2,
+    0,
+    0
+   ]
+  }
+ },
+ "cesar-pelli-presenta-il-masterplan-per-il-progetto-porta-nuo": {
+  "riga": 7,
+  "firma": "4fc889cfe9",
+  "luogo": "piazza",
+  "testo": "Ridisegna l’area tra la stazione Garibaldi, Corso Como e il nuovo parco attorno a una piazza pedonale circolare e sopraelevata."
+ },
+ "milano-gare-in-vista-per-l-area-garibaldi": {
+  "riga": 8,
+  "firma": "a0b9e40d92",
+  "luogo": "zgaribaldi",
+  "testo": "Hines Italia, che ha l’86% dei diritti edificatori dell’area, annuncia concorsi e gare d’appalto per scegliere architetti e costruttori.",
+  "testata": "Archiproducts"
+ },
+ "stipulata-la-convenzione-attuativa-del-pii-garibaldi-repubbl": {
+  "riga": 9,
+  "firma": "d03e8b3df5",
+  "luogo": "zgaribaldi",
+  "testo": "Il Comune di Milano e Hines, il principale promotore privato dell’intervento, firmano la convenzione che dà il via al piano.",
+  "fx": {
+   "fam": [
+    0,
+    -2,
+    0
+   ],
+   "asso": [
+    3,
+    0,
+    -2
+   ]
+  }
+ },
+ "cominciano-i-lavori-del-piano-garibaldi-repubblica": {
+  "riga": 10,
+  "firma": "81b7df5606",
+  "luogo": "zvaresine",
+  "testo": "Nella zona delle ex Varesine cominciano i lavori di bonifica per preparare il terreno."
+ },
+ "corso-como-diventa-area-pedonale": {
+  "riga": 11,
+  "firma": "c54f0884e2",
+  "luogo": "cc",
+  "testo": "Da strada di attraversamento a luogo in cui fermarsi: shopping, ristoranti e tempo libero ne fanno un distretto creativo e commerciale.",
+  "data": "2006-01",
+  "spostata": "2006-02 → 2006-01 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "partono-i-concorsi-per-la-progettazione-dei-nuovi-edifici": {
+  "riga": 12,
+  "firma": "7ec36906ec",
+  "luogo": "zgaribaldi",
+  "testo": "Hines Italia avvia i concorsi per i singoli edifici del masterplan e coinvolge diversi studi di architettura."
+ },
+ "hines-italia-acquista-l-area-della-stecca": {
+  "riga": 13,
+  "firma": "bb7d8042f2",
+  "luogo": "stecca",
+  "testo": "Hines paga circa 40 milioni di euro per l’area del progetto Isola-De Castillia. Sono previsti 90.000 m³ di nuove costruzioni.",
+  "fx": {
+   "oper": [
+    6,
+    0,
+    -4
+   ]
+  }
+ },
+ "il-consiglio-comunale-approva-il-pii-ampliato-che-comprende": {
+  "riga": 14,
+  "firma": "6f7e61df36",
+  "luogo": "stecca",
+  "testo": "Con un emendamento, Catella e Boeri si impegnano a salvare le funzioni della Stecca e una parte dei giardini.",
+  "titolo": "Il Consiglio comunale approva il piano ampliato, che comprende la Stecca"
+ },
+ "il-comitato-dei-mille-si-oppone-all-approvazione-del-pii-da": {
+  "riga": 15,
+  "firma": "0dc3036fd7",
+  "luogo": "stecca",
+  "testo": "Per il Comitato l’emendamento è solo di facciata: restano i 90.000 m³ sui giardini e la sorte della Stecca è ancora incerta.",
+  "titolo": "Il Comitato dei Mille si oppone all’approvazione del piano",
+  "data": "2006-06-20",
+  "spostata": "2006-04-20 → 2006-06-20 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "le-associazioni-di-isola-chiedono-lo-spostamento-degli-inter": {
+  "riga": 16,
+  "firma": "ce6d95ccc3",
+  "luogo": "stecca",
+  "testo": "Propongono di costruire su aree già di proprietà di Hines e chiedono di salvare, bonificare e ampliare i giardini di via Confalonieri.",
+  "titolo": "Le associazioni di Isola: costruite fuori dai Giardini della Stecca"
+ },
+ "boeri-propone-il-bosco-verticale-a-hines": {
+  "riga": 17,
+  "firma": "02e0f51562",
+  "luogo": "bosco",
+  "testo": "L’idea nasce nel 2007 guardando Dubai: Boeri la propone a Hines e a Manfredi Catella per il lotto Isola di Porta Nuova.",
+  "fx": {
+   "comm": [
+    2,
+    0,
+    0
+   ]
+  }
+ },
+ "milano-nasce-l-area-porta-nuova": {
+  "riga": 18,
+  "firma": "a7a48d4254",
+  "luogo": "zgaribaldi",
+  "testo": "Presentato alla Fondazione Riccardo Catella il progetto di 25 architetti di 8 Paesi, sotto la regia del Gruppo Hines.",
+  "testata": "Archiproducts"
+ },
+ "al-via-il-progetto-porta-nuova-una-nuova-sede-per-la-regione": {
+  "riga": 19,
+  "firma": "e5e49597e5",
+  "luogo": "lombardia",
+  "testo": "Non più Garibaldi-Repubblica, Città della moda o Isola-Lunetta: la fetta di città da riqualificare si chiamerà Porta Nuova.",
+  "data": "2007-07-31",
+  "spostata": "2007-05-31 → 2007-07-31 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "l-ultimo-tentativo-di-salvare-la-stecca": {
+  "riga": 20,
+  "firma": "5408d374fc",
+  "luogo": "zstecca",
+  "testo": "Un piano alternativo propone grattacieli sotto i 100 metri, strade interrate, la Stecca ricostruita e un parco da 150.000 m².",
+  "testata": "La Repubblica"
+ },
+ "via-del-nord-il-traffico-di-via-gioia-va-sottoterra": {
+  "riga": 21,
+  "firma": "263bb95253",
+  "luogo": "zgioia",
+  "testo": "Completata la galleria di via del Nord, lunga 285 metri: in superficie si libera spazio per pedoni, case, uffici e negozi.",
+  "data": "2009-05"
+ },
+ "porta-nuova-apre-le-prenotazioni-degli-appartamenti": {
+  "riga": 22,
+  "firma": "89a9a14016",
+  "luogo": "bosco",
+  "testo": "Partono le vendite: il primo lotto è di 40-50 appartamenti, anche superlusso. I primi inquilini sono previsti tra 2012 e 2013.",
+  "data": "2009-06"
+ },
+ "inizio-lavori-del-bosco-verticale": {
+  "riga": 23,
+  "firma": "d8a1057017",
+  "luogo": "bosco",
+  "testo": "Partono i cantieri delle due torri, alte circa 110 e 76 metri, nel lotto Porta Nuova Isola sviluppato da Hines Italia.",
+  "fx": {
+   "comm": [
+    2,
+    0,
+    -2
+   ]
+  }
+ },
+ "novita-dal-cantiere-01-incbatore-per-l-arte": {
+  "riga": 24,
+  "firma": "7b6eeca174",
+  "luogo": "stecca3",
+  "testo": "Il cantiere procede: il nuovo edificio del piano Isola-De Castillia dovrebbe aprire al pubblico prima della fine dell’anno.",
+  "titolo": "Novità dal cantiere: l’Incubatore per l’arte"
+ },
+ "questa-sara-porta-nuova-cantiere-in-corsa-e-le-opere-pubblic": {
+  "riga": 25,
+  "firma": "b8534e655c",
+  "luogo": "zgaribaldi",
+  "testo": "È tra i progetti di riqualificazione più importanti in città. La fine dei lavori, tra case e aree pubbliche, è prevista per il 2012.",
+  "testata": "Corriere della Sera",
+  "titolo": "Questa sarà Porta Nuova. Cantiere in corsa"
+ },
+ "nuove-residenze-e-negozi-collegano-corso-como-a-porta-nuova": {
+  "riga": 26,
+  "firma": "f4d5b76e08",
+  "luogo": "cc",
+  "testo": "Due edifici dello studio Muñoz + Albin uniscono case e negozi e collegano Corso Como alla futura piazza Gae Aulenti.",
+  "data": "2011-02",
+  "fx": {
+   "sing": [
+    2,
+    -1,
+    2
+   ]
+  }
+ },
+ "pronta-la-nuova-stecca-ma-resta-chiusa": {
+  "riga": 27,
+  "firma": "34fe62232b",
+  "luogo": "stecca3",
+  "testo": "L’edificio in via De Castillia è finito, ma associazioni, artisti e volontari non hanno ancora il permesso del Comune per entrare.",
+  "testata": "Corriere della Sera",
+  "titolo": "Pronta la nuova Stecca, ma resta chiusa"
+ },
+ "l-incubatore-dell-arte-a-milano-e-pronto-quasi-pronto-no-non": {
+  "riga": 28,
+  "firma": "b417bcae3c",
+  "luogo": "stecca3",
+  "testo": "Nell’ottobre 2010 Boeri lo dava per completato «tra qualche settimana». Mesi dopo le associazioni aspettano ancora.",
+  "titolo": "L’Incubatore dell’arte a Milano? È pronto, quasi pronto, no, non è pronto"
+ },
+ "e-a-milano-l-edificio-piu-alto-d-italia-torre-garibaldi": {
+  "riga": 29,
+  "firma": "62879805b7",
+  "luogo": "unicredit",
+  "testo": "Un elicottero posa lo Spire, la guglia di 78 metri: la torre di Cesar Pelli, futura sede di Unicredit, arriva a 230 metri.",
+  "titolo": "È a Milano l’edificio più alto d’Italia: Torre Garibaldi",
+  "data": "2011-07-15",
+  "spostata": "2011-09-15 → 2011-07-15 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "milano-indignata-centinaia-di-manifestanti-in-corteo-tra-cor": {
+  "riga": 30,
+  "firma": "61cb828d24",
+  "luogo": "piazza",
+  "testo": "In centinaia sfilano tra piazza Duomo e la Borsa, nel cuore della finanza italiana: «Noi la crisi non la paghiamo».",
+  "titolo": "Milano indignata: centinaia di manifestanti in corteo",
+  "data": "2011-10-15",
+  "scelta": [
+   "Partecipa",
+   "Non andare"
+  ],
+  "fx": {
+   "fam": [
+    [
+     -3,
+     0,
+     8
+    ],
+    [
+     0,
+     0,
+     -4
+    ]
+   ]
+  }
+ },
+ "corso-como-entra-nella-nuova-porta-nuova": {
+  "riga": 31,
+  "firma": "5a55a036db",
+  "luogo": "cc",
+  "testo": "Finite le Residenze e la Corte verde: la via entra in un sistema più ampio di piazze, passerelle, uffici, case e negozi.",
+  "data": "2012-06",
+  "fx": {
+   "sing": [
+    2,
+    0,
+    3
+   ]
+  }
+ },
+ "una-seconda-montenapo-in-corso-como-160mila-metri-quadrati-d": {
+  "riga": 32,
+  "firma": "b5594aa371",
+  "luogo": "cc",
+  "testo": "Nasce il Corso Como District: oltre 50 spazi tra negozi, showroom, ristoranti e gallerie, da Brera fino a Isola.",
+  "testata": "Corriere della Sera",
+  "titolo": "Una «seconda Montenapo» in Corso Como: 160mila metri quadrati di area pedonale",
+  "fx": {
+   "sing": [
+    4,
+    -2,
+    -3
+   ]
+  },
+  "data": "2012-08-17",
+  "spostata": "2012-09-17 → 2012-08-17 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "pronta-la-nuova-stecca-autogestita-ospitera-nove-associazion": {
+  "riga": 33,
+  "firma": "9838926c99",
+  "luogo": "stecca3",
+  "testo": "Inaugurato l’Incubatore per l’Arte, che sostituisce la vecchia Stecca. Lo gestisce Ada Stecca e ospita associazioni e un pittore.",
+  "testata": "MilanoToday",
+  "titolo": "Pronta la nuova «Stecca»: autogestita, ospiterà nove associazioni",
+  "fx": {
+   "oper": [
+    -5,
+    0,
+    8
+   ]
+  }
+ },
+ "milano-inaugurata-la-piazza-di-porta-nuova-garibaldi-sara-in": {
+  "riga": 34,
+  "firma": "6b80432070",
+  "luogo": "piazza",
+  "testo": "Apre la nuova piazza di Porta Nuova, accompagnata da arte e cultura fin dalle prime fasi del progetto.",
+  "testata": "Il Sole 24 Ore",
+  "titolo": "Inaugurata la piazza di Porta Nuova: sarà intitolata a Gae Aulenti",
+  "scelta": [
+   "Partecipa",
+   "Non andare"
+  ],
+  "fx": {
+   "fam": [
+    [
+     0,
+     -3,
+     6
+    ],
+    [
+     2,
+     0,
+     -4
+    ]
+   ]
+  }
+ },
+ "intitolata-a-gae-aulenti-la-piazza-di-porta-nuova": {
+  "riga": 35,
+  "firma": "adbc03fb19",
+  "luogo": "piazza",
+  "testo": "Per l’assessore è «il trait d’union tra la Milano storica, la Milano più antica e la città del futuro».",
+  "testata": "Corriere della Sera"
+ },
+ "il-qatar-sale-al-40-di-porta-nuova-e-scommette-sull-edilizia": {
+  "riga": 36,
+  "firma": "9e8ee1934d",
+  "luogo": "piazza",
+  "testo": "Il fondo dell’emirato, Qatar Holding, compra il 40% del progetto immobiliare Porta Nuova. Il 60% resta a Hines Italia Sgr.",
+  "fx": {
+   "fam": [
+    2,
+    -3,
+    0
+   ]
+  }
+ },
+ "letta-inaugura-il-grattacielo-unicredit-expo-milano-si-prese": {
+  "riga": 37,
+  "firma": "209510cc51",
+  "luogo": "unicredit",
+  "testo": "Al taglio del nastro apre anche l’agenzia in piazza Gae Aulenti, la prima di un piano per rinnovare mille punti vendita del gruppo.",
+  "testata": "Corriere della Sera",
+  "titolo": "Letta inaugura il grattacielo Unicredit",
+  "scelta": [
+   "Vai a visitarlo",
+   "Non andare"
+  ],
+  "fx": {
+   "fam": [
+    [
+     2,
+     0,
+     5
+    ],
+    [
+     -2,
+     0,
+     -3
+    ]
+   ]
+  }
+ },
+ "inaugurazione-del-bosco-verticale": {
+  "riga": 38,
+  "firma": "dae424f684",
+  "luogo": "bosco",
+  "testo": "Le due torri residenziali di Boeri Studio aprono a Porta Nuova Isola: è il primo «bosco verticale» al mondo.",
+  "scelta": [
+   "Partecipa",
+   "Non andare"
+  ],
+  "fx": {
+   "comm": [
+    [
+     4,
+     0,
+     6
+    ],
+    [
+     0,
+     0,
+     -4
+    ]
+   ]
+  }
+ },
+ "il-bosco-verticale-vince-l-international-highrise-award": {
+  "riga": 39,
+  "firma": "55d606f40c",
+  "luogo": "bosco",
+  "testo": "A Francoforte riceve il premio internazionale che ogni due anni va al grattacielo più bello e innovativo del mondo."
+ },
+ "corso-como-il-ponte-tra-isola-e-porta-nuova": {
+  "riga": 40,
+  "firma": "15f2875c84",
+  "luogo": "cc",
+  "testo": "La via è ormai un collegamento pedonale tra l’Isola, quartiere popolare, il distretto finanziario di Porta Nuova e il centro.",
+  "data": "2015-01"
+ },
+ "al-fondo-del-qatar-tutti-i-grattacieli-di-milano-porta-nuova": {
+  "riga": 41,
+  "firma": "527fddae59",
+  "luogo": "unicredit",
+  "testo": "Il fondo Qatar Investment Authority (Qia) diventa proprietario unico di Porta Nuova.",
+  "testata": "Il Sole 24 Ore",
+  "titolo": "Al fondo del Qatar tutti i grattacieli di Porta Nuova: il progetto vale 2 miliardi",
+  "fx": {
+   "fam": [
+    3,
+    -3,
+    -2
+   ],
+   "asso": [
+    4,
+    -3,
+    0
+   ]
+  },
+  "data": "2015-03-27",
+  "spostata": "2015-02-27 → 2015-03-27 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "ctbuh-best-tall-building-worldwide-2015": {
+  "riga": 42,
+  "firma": "5813736631",
+  "luogo": "bosco",
+  "testo": "A Chicago è premiato come miglior grattacielo al mondo, davanti a One World Trade Center, CapitaGreen e Burj Mohammed Bin Rashid."
+ },
+ "bosco-verticale-appartamenti-in-edilizia-convenzionata-ma-co": {
+  "riga": 43,
+  "firma": "12cbaeb846",
+  "luogo": "bosco",
+  "testo": "Nelle case convenzionate accanto al Bosco Verticale le spese superano per alcuni gli 8mila euro all’anno.",
+  "titolo": "Bosco Verticale: case convenzionate, ma spese condominiali alle stelle",
+  "fx": {
+   "comm": [
+    3,
+    -3,
+    -2
+   ]
+  }
+ },
+ "milano-gae-aulenti-riceve-il-premio-landscape-institute-ed-e": {
+  "riga": 44,
+  "firma": "03e03474db",
+  "luogo": "piazza",
+  "testo": "Il riconoscimento inglese premia un luogo simbolo del nuovo volto della città.",
+  "testata": "La Repubblica",
+  "titolo": "Piazza Gae Aulenti riceve il premio Landscape Institute",
+  "data": "2016-09-25",
+  "spostata": "2016-11-25 → 2016-09-25 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "il-qatar-rifinanzia-porta-nuova": {
+  "riga": 45,
+  "firma": "53e706b940",
+  "luogo": "unicredit",
+  "testo": "La Qatar Investment Authority rifinanzia il debito sulle aree Garibaldi e Varesine, di cui è proprietaria unica dal 2015.",
+  "testata": "Il Sole 24 Ore"
+ },
+ "milano-un-palazzo-del-comune-agli-artigiani-per-battere-la-g": {
+  "riga": 46,
+  "firma": "e530675f09",
+  "luogo": "stecca3",
+  "testo": "Nell’Incubatore per l’arte di via De Castillia 26 Ada Stecca gestisce circa 800 m², con una decina di realtà di volontariato.",
+  "titolo": "Un palazzo del Comune agli artigiani per battere la «gentrificazione»"
+ },
+ "corso-como-addio-la-via-piu-trendy-di-milano-e-diventata-un": {
+  "riga": 47,
+  "firma": "9dbd1ee918",
+  "luogo": "cc",
+  "testo": "Il simbolo della «Milano da bere» perde il suo carattere esclusivo, tra cronaca nera, locali in declino e negozi che cambiano in fretta.",
+  "titolo": "Corso Como addio: la via più trendy di Milano è diventata un covo di spaccio e scippi"
+ },
+ "i-privati-curano-500-aree-verdi-ora-la-caccia-per-porta-nuov": {
+  "riga": 48,
+  "firma": "5300c9d674",
+  "luogo": "parco",
+  "testo": "Il Comune cerca sponsor privati per «la costosissima manutenzione della Biblioteca degli Alberi», prima ancora dell’apertura.",
+  "testata": "Il Giornale"
+ },
+ "inaugurazione-della-biblioteca-degli-alberi": {
+  "riga": 49,
+  "firma": "96acca40d5",
+  "luogo": "parco",
+  "testo": "Apre il parco BAM tra Bosco Verticale, Isola e Gae Aulenti: verde pubblico gestito da privati tramite la Fondazione Catella.",
+  "scelta": [
+   "Fai un giro",
+   "Rimani a casa"
+  ],
+  "fx": {
+   "comm": [
+    [
+     -5,
+     0,
+     8
+    ],
+    [
+     3,
+     0,
+     -5
+    ]
+   ]
+  }
+ },
+ "nuovo-bosco-verticale-a-milano-porta-nuova-il-progetto-colle": {
+  "riga": 50,
+  "firma": "1c431d21a0",
+  "luogo": "parco",
+  "testo": "Coima chiede più volumetrie per il Pirellino e progetta «una nuova torre residenziale simile al Bosco verticale» accanto alla BAM.",
+  "titolo": "Nuovo Bosco verticale a Porta Nuova, collegato alla riqualificazione del Pirellino"
+ },
+ "i-dehors-sold-out-di-garibaldi-tra-aperitivi-e-liberta-corso": {
+  "riga": 51,
+  "firma": "94e38cf013",
+  "luogo": "cc",
+  "testo": "Con la pandemia Corso Garibaldi vive della clientela di zona, mentre Corso Como sente la mancanza dei visitatori stranieri.",
+  "titolo": "I dehors sold out di Garibaldi. Corso Como aspetta i turisti",
+  "data": "2021-05-23"
+ },
+ "qatar-a-caccia-d-immobili-gia-investiti-in-italia-5-miliardi": {
+  "riga": 52,
+  "firma": "3b733d3088",
+  "luogo": "unicredit",
+  "testo": "Per ora nessuna nuova operazione, dice Al-Hammadi. Ma Coima è «i nostri occhi e le nostre orecchie» sul Paese.",
+  "testata": "Il Sole 24 Ore",
+  "fx": {
+   "fam": [
+    3,
+    -3,
+    0
+   ],
+   "asso": [
+    2,
+    -2,
+    0
+   ]
+  }
+ },
+ "la-citta-vuota-come-milano-e-diventata-una-citta-a-misura-di": {
+  "riga": 53,
+  "firma": "5e5a0ae03c",
+  "luogo": "condominio",
+  "testo": "Porta Nuova e Isola accendono il dibattito sulla gentrificazione: una città sempre più per turisti e investitori, meno per chi ci abita.",
+  "testata": "L’Indipendente",
+  "titolo": "La città vuota: Milano è diventata una città a misura di turista",
+  "fx": {
+   "asso": [
+    5,
+    -2,
+    -6
+   ]
+  }
+ },
+ "blitz-del-centro-sociale-cantiere-a-porta-nuova-contro-la-sp": {
+  "riga": 54,
+  "firma": "41d7668cf7",
+  "luogo": "piazza",
+  "testo": "Striscioni e fumogeni davanti alla sede di Coima. Gli attivisti denunciano l’edilizia di lusso e chiedono una città accessibile a tutti.",
+  "testata": "Il Sole 24 Ore",
+  "titolo": "Blitz del centro sociale Cantiere contro la speculazione edilizia",
+  "scelta": [
+   "Vai a vedere",
+   "Non andare"
+  ],
+  "fx": {
+   "asso": [
+    [
+     3,
+     0,
+     7
+    ],
+    [
+     0,
+     0,
+     -4
+    ]
+   ]
+  }
+ },
+ "porta-nuova-gli-abitanti-imprigionati-tra-i-grattacieli": {
+  "riga": 55,
+  "firma": "a1a3c0d0f9",
+  "luogo": "condominio",
+  "testo": "«Una volta vedevo il parco, ora siamo imprigionati dal cemento. Il valore di mercato di questa casa è precipitato».",
+  "testata": "Corriere della Sera",
+  "fx": {
+   "asso": [
+    7,
+    -6,
+    -4
+   ]
+  },
+  "data": "2025-09-20",
+  "spostata": "2025-07-20 → 2025-09-20 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "inchiesta-urbanistica-milano-il-sistema-catella-tra-incarich": {
+  "riga": 56,
+  "firma": "b1b8d1fcd2",
+  "luogo": "parco",
+  "testo": "La BAM era a «costo zero per le casse pubbliche»? Secondo Panorama la Fondazione Catella ha ricevuto anche fondi pubblici."
+ },
+ "corso-como-e-il-nuovo-bronx-di-milano": {
+  "riga": 57,
+  "firma": "cad866709b",
+  "luogo": "cc",
+  "testo": "Lettura critica del declino percepito della via e della sua trasformazione progressiva.",
+  "testata": "Milano Città Stato"
+ },
+ "vetrine-sfitte-in-corso-como-i-milanesi-non-vengono-piu-pass": {
+  "riga": 58,
+  "firma": "bd3ceb128d",
+  "luogo": "cc",
+  "testo": "Sei locali chiusi solo sul lato dei civici dispari e 91 cessazioni dal 2020. Pesano i canoni, che a ogni rinnovo possono raddoppiare.",
+  "testata": "Corriere della Sera",
+  "titolo": "Vetrine sfitte in Corso Como: «È diventato un corridoio»",
+  "scelta": [
+   "Fai un giro",
+   "Non andare"
+  ],
+  "fx": {
+   "sing": [
+    [
+     5,
+     0,
+     5
+    ],
+    [
+     0,
+     0,
+     -5
+    ]
+   ]
+  },
+  "data": "2026-06-21",
+  "spostata": "2026-08-21 → 2026-06-21 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "negozi-a-milano-2mila-serrande-giu-in-5-anni-ma-gli-affitti": {
+  "riga": 59,
+  "firma": "d95253dcc6",
+  "luogo": "cc",
+  "testo": "In Corso Como un locale di 25 m² è proposto a 6.500 euro al mese, un altro supera gli 11mila. Al rinnovo il canone può raddoppiare.",
+  "testata": "Il Milanese Imbruttito",
+  "titolo": "Negozi a Milano: 2mila serrande giù in 5 anni, ma gli affitti vanno sempre più su",
+  "fx": {
+   "sing": [
+    6,
+    -2,
+    -5
+   ]
+  }
+ },
+ "tra-le-tende-degli-universitari-in-una-milano-impossibile-pe": {
+  "riga": 60,
+  "firma": "101efe9f11",
+  "luogo": "parco",
+  "testo": "Studenti in tenda sul prato della BAM, scelto come «simbolo della gentrificazione e dell’esclusione sociale».",
+  "testata": "Il Giorno",
+  "titolo": "Tra le tende degli universitari in una Milano impossibile per gli studenti",
+  "data": "2026-11-15",
+  "spostata": "2026-10-15 → 2026-11-15 (20/12/2026: meno di 2 mesi dalla notizia vicina)"
+ },
+ "milano-porta-garibaldi-corso-como-quando-la-sciatteria-prend": {
+  "riga": 61,
+  "firma": "ba69f89755",
+  "luogo": "cc",
+  "testo": "Aiuole incolte, muretti danneggiati, arredi abbandonati: si può accettare che i negozi cambino, non l’incuria dello spazio pubblico.",
+  "testata": "Urbanfile",
+  "titolo": "Porta Garibaldi e Corso Como, quando la sciatteria prende il posto dell’eleganza"
+ }
+}

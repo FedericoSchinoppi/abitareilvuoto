@@ -1,0 +1,68 @@
+/* =====================================================================
+   LINEA DEL TEMPO del gioco (Figma "Timeline - Freeze Time").
+   File comune: build-game.py lo aggiunge a game.html subito dopo game-stile.css,
+   mappa.html (aperta da sola, non ?embed) lo carica con un <link>. Così le due timeline restano uguali.
+   ===================================================================== */
+:root{
+  --f-grigio1:#E5E5E5;--f-grigio2:#C8C8C8;--f-blu:#0052FE;--f-lime:#DDFA0E;--f-rosso:#EF233C;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;--f-r:6px;--f-b:1.5px solid #000;
+  --fk:calc(100vw / 1920px);
+  --g-m:calc(60px * var(--fk));--g-gut:calc(20px * var(--fk));
+  --g-col:calc((100vw - 2 * var(--g-m) - 9 * var(--g-gut)) / 10);
+}
+/* ---------- TIMELINE (Timeline - Freeze Time) ---------- */
+:root{--tl-h:60px}
+/* timeline: margine 60 della griglia, 38 px dall'alto (centrata nella fascia alta 136), data larga una colonna */
+body .app .timeline{top:calc(38px * var(--fk))!important;left:var(--g-m)!important;right:var(--g-m)!important;gap:var(--g-gut)!important}
+body .timeline .clock{width:var(--g-col)!important;}
+body .timeline .clock{height:60px!important;background:#000!important;border-radius:var(--f-r)!important;box-shadow:none!important;justify-content:center}
+body .timeline .clock .cm,body .timeline .clock .cy{font:700 23px/25px var(--f-mono)!important;letter-spacing:0!important}
+body .timeline .clock .cm{color:var(--f-grigio1)!important}
+body .timeline .clock .cy{color:var(--f-lime)!important}
+body .timeline .tl-panel{height:58px!important;padding:0 17px!important;gap:0!important;background:var(--f-grigio1)!important;border:var(--f-b)!important;border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000!important}
+body .timeline .tl-panel .play{width:25px!important;height:25px!important;position:relative;overflow:visible}
+body .timeline .tl-panel .play::before{content:"";position:absolute;inset:-14px -12px}   /* area di clic più grande dell'icona */
+body .timeline .tl-panel .play img{width:25px;height:25px;display:block}
+body .timeline .tl-end{padding:17px 10px;font:700 16px/19px var(--f-mono)!important;color:#262626!important}
+body .timeline .tl-panel .track{margin:0!important}
+body .timeline .tl-rail{height:5px!important;margin-top:-2.5px!important;border-radius:0!important;background:var(--f-grigio2)!important}
+body .timeline .tl-fill{background:#262626!important}   /* Figma: #5D5D5D con quattro velature nere al 20% */
+body .timeline .mk.city{width:14px!important;height:14px!important;margin-top:-7px!important;border-radius:0!important;background:var(--f-blu)!important;border:1px solid var(--f-grigio1)!important}
+body .timeline .mk.city.future{background:var(--f-grigio2)!important;border-color:var(--f-grigio2)!important}
+body .timeline .mk.city:hover{background:#000!important;border-color:#000!important}
+body .timeline .head .hd{padding:5px!important;background:var(--f-lime)!important;border:var(--f-b)!important;border-radius:var(--f-r)!important;font:700 16px/19px var(--f-mono)!important;color:#000!important}
+
+/* data e pannello della timeline allineati in alto, come nel frame */
+body .app .timeline{align-items:flex-start!important}
+body .timeline .tl-panel{align-self:flex-start!important;margin-top:1px}
+/* la data è larga una colonna: su schermi più stretti di 1920 il testo si riduce con la griglia */
+body .timeline .clock{min-width:0!important;padding:15px calc(20px * var(--fk))!important}
+body .timeline .clock .cm,body .timeline .clock .cy{font-size:max(15px,calc(23px * var(--fk)))!important}
+/* --- timeline: il 2000 sta sotto la testina, quadratini = cronaca, pallini rossi = missioni --- */
+body .tl-panel>.tl-end{position:relative;z-index:1;background:var(--f-grigio1);padding:4px 6px!important;line-height:19px}
+body .timeline .tl-panel .play{margin-right:14px!important}
+body .timeline .track .head{z-index:6}
+body .timeline .mk.miss{position:absolute;top:50%!important;width:18px;height:18px;margin-top:-9px;transform:translate(-50%,0);box-sizing:border-box;border-radius:50%!important;background:var(--f-rosso);border:1px solid var(--f-grigio1);z-index:3;cursor:pointer;opacity:1}
+body .timeline .mk.miss.future{background:var(--f-grigio2);border-color:var(--f-grigio2)}
+body .timeline .mk.miss:hover{background:#000;border-color:#000}
+body .timeline .tltip{max-width:300px;padding:10px 14px 12px;background:#000!important;color:#fff;border-radius:0!important;box-shadow:none!important}
+body .timeline .tltip small{margin:0 0 2px;font:700 16px/21px var(--f-mono);letter-spacing:0;color:var(--f-lime);text-transform:uppercase}
+body .timeline .tltip p{margin:0;font:700 16px/20px var(--f-mono);color:#fff;text-transform:uppercase}
+/* --- timeline: segni più piccoli; riquadri al passaggio più piccoli, anche sulla mappa --- */
+body .timeline .mk.city{width:11px!important;height:11px!important;margin-top:-5.5px!important}
+body .timeline .mk.miss{width:14px;height:14px;margin-top:-7px}
+body .timeline .mk::after{content:"";position:absolute;inset:-6px}   /* la zona da puntare resta grande */
+body .timeline .tltip{max-width:250px;padding:7px 11px 8px}
+body .timeline .tltip small{margin:0 0 1px;font-size:13px;line-height:17px}
+body .timeline .tltip p{font-size:13px;line-height:16px}
+/* box giallo dell'anno: un po' più grande; agli estremi si sposta sopra l'etichetta 2000 / 2026 (--dx dal JS) */
+body .timeline .head .hd{transform:translate(calc(-50% + var(--dx,0px)),-50%) scale(var(--sc,1))!important}
+/* ETICHETTE 2000 / 2026: la traccia comincia al centro del «2000» e finisce al centro del «2026».
+   Agli estremi il box giallo dell'anno si posa esattamente sopra l'etichetta (che non scivola via di lato): non tocca il play e resta dentro il pannello.
+   Le etichette stanno sopra i quadratini, sotto il box giallo */
+body .timeline .tl-panel>.tl-end{z-index:5!important}
+body .timeline .tl-panel>.tl-end.via{transform:none!important}
+body .tl-panel>.tl-end:first-of-type{margin-right:-25px}
+body .tl-panel>.tl-end:last-of-type{margin-left:-25px}
+/* la timeline non si seleziona: un trascinamento sopra i segni non diventa un drag del browser */
+body .timeline{-webkit-user-select:none;user-select:none}

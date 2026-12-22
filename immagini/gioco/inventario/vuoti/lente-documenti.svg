@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Livello_2" data-name="Livello 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 387.11 295.85">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+      }
+
+      .cls-2 {
+        fill: url(#Nuovo_pattern_8);
+      }
+
+      .cls-2, .cls-3, .cls-4, .cls-5 {
+        stroke-width: 1.5px;
+      }
+
+      .cls-2, .cls-4, .cls-5 {
+        stroke: #040607;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-3 {
+        stroke: #040608;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cls-3, .cls-6 {
+        fill: #c6c6c6;
+      }
+
+      .cls-7 {
+        fill: #1d1d1b;
+      }
+
+      .cls-4 {
+        fill: #040607;
+      }
+
+      .cls-5, .cls-8 {
+        fill: #fff;
+      }
+
+      .cls-6 {
+        font-family: IBMPlexSans-Bold, 'IBM Plex Sans';
+        font-size: 11px;
+        font-variation-settings: 'wght' 700, 'wdth' 100;
+        font-weight: 700;
+      }
+
+      .cls-9 {
+        clip-path: url(#clippath);
+      }
+    </style>
+    <clipPath id="clippath">
+      <circle class="cls-8" cx="197.91" cy="66.55" r="53.03"/>
+    </clipPath>
+    <pattern id="Nuovo_pattern_8" data-name="Nuovo pattern 8" x="0" y="0" width="17.5" height="17.5" patternTransform="translate(-2734.8828 -6324.6586) rotate(-31.771) scale(.7129)" patternUnits="userSpaceOnUse" viewBox="0 0 17.5 17.5">
+      <g>
+        <rect class="cls-1" width="17.5" height="17.5"/>
+        <rect class="cls-8" x="16.8" y="14" width="3.5" height="3.5"/>
+        <g>
+          <rect class="cls-8" x="13.3" y="14" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="15.05" cy="15.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="9.8" y="14" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="11.55" cy="15.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="6.3" y="14" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="8.05" cy="15.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="2.8" y="14" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="4.55" cy="15.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="-.7" y="14" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="1.05" cy="15.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="15.4" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="17.15" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="11.9" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="13.65" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="8.4" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="10.15" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="4.9" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="6.65" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="1.4" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="3.15" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="-2.1" y="10.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="-.35" cy="12.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="14" y="7" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="15.75" cy="8.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="10.5" y="7" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="12.25" cy="8.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="7" y="7" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="8.75" cy="8.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="3.5" y="7" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="5.25" cy="8.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="0" y="7" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="1.75" cy="8.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="16.1" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="17.85" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="12.6" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="14.35" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="9.1" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="10.85" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="5.6" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="7.35" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="2.1" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="3.85" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="-1.4" y="3.5" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx=".35" cy="5.25" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="14.7" y="0" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="16.45" cy="1.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="11.2" y="0" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="12.95" cy="1.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="7.7" y="0" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="9.45" cy="1.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x="4.2" y="0" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="5.95" cy="1.75" r=".69"/>
+        </g>
+        <g>
+          <rect class="cls-8" x=".7" y="0" width="3.5" height="3.5"/>
+          <circle class="cls-7" cx="2.45" cy="1.75" r=".69"/>
+        </g>
+        <rect class="cls-8" x="-2.8" y="0" width="3.5" height="3.5"/>
+      </g>
+    </pattern>
+  </defs>
+  <g id="Livello_1-2" data-name="Livello 1">
+    <polygon class="cls-3" points="386.36 170.05 204.89 282.51 204.6 282.7 204.3 282.51 22.55 170.05 204.59 57.24 204.61 57.24 386.36 170.05"/>
+    <polygon class="cls-3" points="22.55 170.1 22.55 180.24 204.9 295.1 204.9 282.93 22.55 170.1"/>
+    <polygon class="cls-3" points="386.36 170.05 386.36 180.19 204.9 295.1 204.9 282.93 386.36 170.05"/>
+    <text class="cls-6" transform="translate(139.09 167.31) rotate(-61.28)"><tspan x="0" y="0">L</tspan></text>
+    <text class="cls-6" transform="translate(141.45 162.75) rotate(-51.65)"><tspan x="0" y="0">O</tspan></text>
+    <text class="cls-6" transform="translate(146.14 156.84) rotate(-42.35)"><tspan x="0" y="0">R</tspan></text>
+    <text class="cls-6" transform="translate(151.5 151.99) rotate(-35.35)"><tspan x="0" y="0">E</tspan></text>
+    <text class="cls-6" transform="translate(156.74 148.2) rotate(-29.01)"><tspan x="0" y="0">M</tspan></text>
+    <text class="cls-6" transform="translate(164.58 143.98) rotate(-24.89)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-6" transform="translate(166.84 142.91) rotate(-22.49)"><tspan x="0" y="0">I</tspan></text>
+    <text class="cls-6" transform="translate(171.11 141.1) rotate(-18.84)"><tspan x="0" y="0">P</tspan></text>
+    <text class="cls-6" transform="translate(177.72 138.84) rotate(-14.95)"><tspan x="0" y="0">S</tspan></text>
+    <text class="cls-6" transform="translate(184.26 137.08) rotate(-11.16)"><tspan x="0" y="0">U</tspan></text>
+    <text class="cls-6" transform="translate(191.6 135.61) rotate(-7.09)"><tspan x="0" y="0">M</tspan></text>
+    <text class="cls-6" transform="translate(200.49 134.58) rotate(-4.34)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-6" transform="translate(202.99 134.33) rotate(-1.95)"><tspan x="0" y="0">D</tspan></text>
+    <text class="cls-6" transform="translate(210.54 134.07) rotate(1.66)"><tspan x="0" y="0">O</tspan></text>
+    <text class="cls-6" transform="translate(218.29 134.32) rotate(4.9)"><tspan x="0" y="0">L</tspan></text>
+    <text class="cls-6" transform="translate(223.58 134.73) rotate(8.05)"><tspan x="0" y="0">O</tspan></text>
+    <text class="cls-6" transform="translate(231.22 135.81) rotate(12.01)"><tspan x="0" y="0">R</tspan></text>
+    <text class="cls-6" transform="translate(238.39 137.39) rotate(14.81)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-6" transform="translate(240.8 137.97) rotate(17.6)"><tspan x="0" y="0">S</tspan></text>
+    <text class="cls-6" transform="translate(247.22 140.04) rotate(21.32)"><tspan x="0" y="0">I</tspan></text>
+    <text class="cls-6" transform="translate(251.53 141.68) rotate(25.25)"><tspan x="0" y="0">T</tspan></text>
+    <text class="cls-6" transform="translate(257.23 144.42) rotate(28.76)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-6" transform="translate(259.42 145.51) rotate(33.07)"><tspan x="0" y="0">A</tspan></text>
+    <text class="cls-6" transform="translate(265.59 149.41) rotate(41.57)"><tspan x="0" y="0">M</tspan></text>
+    <text class="cls-6" transform="translate(272.07 155.22) rotate(51.81)"><tspan x="0" y="0">E</tspan></text>
+    <text class="cls-6" transform="translate(276.02 160.19) rotate(62.31)"><tspan x="0" y="0">T</tspan></text>
+  </g>
+  <g id="Livello_2-2" data-name="Livello 2">
+    <g>
+      <rect class="cls-4" x="234.24" y="116.66" width="10.52" height="23.86" transform="translate(-31.82 145.37) rotate(-31.77)"/>
+      <path class="cls-4" d="M252.39,127.58h15.41c2.62,0,4.75,2.13,4.75,4.76v55.22c0,4.73-3.83,8.56-8.55,8.56h-7.82c-4.72,0-8.55-3.83-8.55-8.56v-55.22C247.63,129.71,249.76,127.58,252.39,127.58Z" transform="translate(-46.25 161.2) rotate(-31.77)"/>
+      <g>
+        <path class="cls-4" d="M165,10.62c-30.89,19.13-40.43,59.68-21.29,90.57,19.13,30.89,59.68,40.43,90.57,21.29,30.89-19.13,40.42-59.68,21.29-90.57C236.44,1.02,195.89-8.51,165,10.62ZM227.56,111.63c-24.9,15.42-57.58,7.74-73-17.16-15.42-24.9-7.74-57.58,17.16-73,24.9-15.42,57.58-7.73,73,17.16C260.14,63.53,252.45,96.21,227.56,111.63Z"/>
+        <g>
+          <g>
+            <circle class="cls-8" cx="197.91" cy="66.55" r="53.03"/>
+            <g class="cls-9">
+              <path class="cls-3" d="M373.59,136.92l-203.95,125.92s-.01,0-.02,0L.75,163.25l.16-2.11c.3-3.85,2.4-7.33,5.67-9.39L198.75,30.84s.02,0,.03,0l174.81,106.04S373.6,136.91,373.59,136.92Z"/>
+            </g>
+          </g>
+          <rect class="cls-5" x="232.51" y="116.66" width="10.52" height="23.86" transform="translate(-32.08 144.46) rotate(-31.77)"/>
+          <path class="cls-2" d="M279.73,188.93l-6.64,4.11c-4,2.48-9.3,1.23-11.78-2.77l-29.08-46.95c-1.38-2.22-.68-5.17,1.54-6.55l13.1-8.11c2.23-1.38,5.17-.69,6.55,1.54l29.08,46.95C284.98,181.15,283.73,186.45,279.73,188.93Z"/>
+          <path class="cls-5" d="M163.27,10.62c-30.89,19.13-40.42,59.68-21.29,90.57,19.13,30.89,59.68,40.43,90.57,21.29,30.89-19.13,40.43-59.68,21.3-90.57C234.71,1.02,194.16-8.51,163.27,10.62ZM225.83,111.63c-24.9,15.42-57.58,7.74-73-17.16-15.42-24.9-7.73-57.58,17.16-73,24.9-15.42,57.58-7.73,73,17.16C258.41,63.53,250.73,96.21,225.83,111.63Z"/>
+        </g>
+        <path class="cls-5" d="M205.58,23.08c.28.03.56.06.83.09-.54-.06.19.03.38.07q.82.14,1.63.35t1.61.49q.4.13.79.28c.13.06.26.11.39.16-.33-.13-.14-.06.07.04,1.02.46,2.01,1,2.94,1.61q.35.23.69.47c.12.08.23.17.34.25.31.21-.29-.24,0,0,.46.37.91.75,1.35,1.15.95.89,2.6,1.02,3.53,0s1.02-2.58,0-3.53c-4.01-3.74-9.1-5.94-14.55-6.43-1.31-.11-2.56,1.24-2.5,2.5C203.14,22.04,204.18,22.96,205.58,23.08H205.58Z"/>
+        <path class="cls-5" d="M224.82,33.93c3.22,0,3.22-5,0-5S221.6,33.93,224.82,33.93H224.82Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

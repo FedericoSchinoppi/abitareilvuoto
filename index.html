@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="it">
+<script>document.documentElement.classList.add('js');if(/[?&]v=2\b/.test(location.search))document.documentElement.classList.add('v2');if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search);scrollTo(0,0)</script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abitare il vuoto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  SITO — si scorre solo il racconto iniziale, poi si sceglie una sezione:
+  RACCONTO     la mappa di mappa.html (incorporata) ferma sullo sfondo; sopra scorrono le schede del racconto,
+               ognuna porta la mappa a un anno e a un luogo (data-year, data-place, data-zoom: modificabili qui sotto).
+               Senza menu. Alla fine salgono quattro pannelli verticali a tutto schermo (gioco, mappa, inventario, forum):
+               qui la pagina finisce, cliccando un pannello si apre la sua sezione.
+  SEZIONI      schermate fisse a tutto schermo, sotto il menu (senza fascia del titolo); non scorrono come pagina:
+    MAPPA      la stessa mappa del racconto, a tutto schermo ed esplorabile (timeline, filtri, scheda degli edifici)
+    INVENTARIO inventario.html incorporato (generato da sorgenti/build-game.py: stessi documenti dell'inventario del gioco,
+               una linguetta per luogo) - Figma "inventario"
+    FORUM      forum.html incorporato, sezione forum
+  Il nome del sito nel menu (con la freccia), la voce della sezione aperta o Esc riportano alle quattro colonne.
+  DUE VERSIONI della schermata con le quattro sezioni (le immagini di anteprima sono in immagini/sito/anteprime/):
+    1 · index.html        quattro colonne; passando sopra una colonna si allarga verso sinistra e mostra l'anteprima
+    2 · index.html?v=2    Figma SFITTI-new 2261:6949: rettangoli a sinistra, anteprima grande a destra
+  Mappa, inventario e forum restano nei loro file: modificando quelli, cambia anche il sito.
+-->
+<style>
+/* ================= SISTEMA =================
+   spazi   4 · 8 · 12 · 16 · 24 · 32 · 48 · 64
+   regole dei componenti Figma (come in game.html):
+   angoli  6 px ovunque
+   bordi   1,5 px neri ovunque
+   ombre   piene, nere, 2 px a destra e 2 px in basso ovunque
+   moto    esponenziale in uscita; 160 ms risposta · 280 ms stato · 600–800 ms ingressi */
+:root{
+  --black:#000;--white:#fff;--light:#E5E5E5;--ink2:#2a2a2a;--mute:#5c5c5c;--line:#d9d9d9;
+  --lime:#DDFA0E;--red:#EF233C;--blue:#0052FE;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+  --r-s:6px;--r-m:6px;--r-l:6px;--b:1.5px solid var(--black);
+  --sh-s:2px 2px 0 var(--black);--sh-m:var(--sh-s);--sh-l:var(--sh-s);
+  --nav:clamp(56px,4.53vw,87px);--foot:48px;--gut:clamp(16px,3vw,40px);--edge:clamp(20px,5vw,72px);
+  --vh:100vh;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pixel:"Neopixel","Pixelify Sans",var(--mono);
+  --ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --d1:.16s;--d2:.28s;--d3:.6s;--d4:.8s;
+}
+@supports (height:100svh){:root{--vh:100svh}}
+@font-face{font-family:"Neopixel";src:url("font/neopixel-regular.otf") format("opentype");font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-width:thin;scrollbar-color:#4a4a4a var(--black)}   /* scorrimento libero, senza agganci: ogni movimento segue la rotella (vedi SCORRIMENTO nello script) */
+html,body{background:var(--black);color:var(--white)}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+::selection{background:var(--lime);color:var(--black)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:var(--cur-mano)}
+iframe{display:block;border:0;width:100%}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* tasti con ombra piena: stessa risposta ovunque */
+.flt,.info .x{transition:transform var(--d1) var(--ease),box-shadow var(--d1) var(--ease),background-color var(--d2) var(--ease),color var(--d2) var(--ease)}
+.flt:hover,.info .x:hover{transform:translateY(-2px)}
+.flt:active,.info .x:active{transform:translateY(1px);transition-duration:.06s}
+
+/* ================= MENU ================= */
+.nav{position:fixed;inset:0 0 auto;z-index:50;height:var(--nav);display:flex;align-items:center;justify-content:center;background:var(--white);border-bottom:1.5px solid var(--black);transition:transform .5s var(--ease),background-color .35s var(--ease)}
+body[data-vista="inventario"] .nav{background:#E5E5E5}   /* stesso colore della sezione: mappa e forum bianchi, inventario grigio; la linea in basso la separa */
+body:not([data-vista]) .nav{transform:translateY(-101%);pointer-events:none}   /* nel racconto e nei pannelli il menu non c'è: compare nelle sezioni */
+.nav .indietro{position:absolute;left:calc(var(--nav) * .56);top:50%;width:calc(var(--nav) * .404);height:calc(var(--nav) * .404);margin-top:calc(var(--nav) * -.202);display:grid;place-items:center;border-radius:var(--r-s)}   /* freccia rossa: torna alle quattro colonne */
+.nav .indietro img{width:100%;height:100%;display:block;transform:scaleX(-1);transition:transform var(--d2) var(--ease)}
+.nav .indietro:hover img{transform:scaleX(-1) translateX(4px)}
+.nav .tit{font:400 clamp(15px,1.055vw,20.25px)/1 var(--sans);color:#1E1E1E;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+/* velo per i salti lunghi dal menu: la pagina si dissolve, salta e riappare (il menu resta sopra) */
+.veil{position:fixed;inset:0;z-index:45;background:var(--black);opacity:0;pointer-events:none;transition:opacity .42s var(--ease-io)}
+.veil.on{opacity:1}
+.veil.via-gioco{z-index:300}   /* verso il gioco: il nero copre anche menu e barra */
+/* ===== MENU in alto a destra (Figma SFITTI-new, "menu"): scritta MENU + comando blu; apre a tendina le quattro sezioni ===== */
+.msito{position:fixed;top:clamp(22px,2.3vw,44px);right:clamp(22px,2.6vw,50px);z-index:52}
+body[data-vista] .msito{top:calc((var(--nav) - 40px) / 2)}   /* nelle sezioni sta al centro della barra in alto */
+body[data-vista] .msito{opacity:1!important;visibility:visible!important}   /* sulle quattro colonne il menu sparisce seguendo lo scorrimento (scrollFx); nelle sezioni c'è sempre */
+body[data-vista] .ms-lab{display:none}   /* nelle sezioni solo l'icona */
+.ms-btn{display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;cursor:var(--cur-mano);color:var(--white);font:700 13px/16px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:color .3s var(--ease)}
+body.coperta .ms-btn,body[data-vista] .ms-btn{color:var(--black);text-shadow:none}   /* sopra colonne e sezioni (fondi chiari) la scritta diventa nera */
+.ms-ico{display:grid;place-items:center;width:40px;height:40px;background:var(--blue);border:1.5px solid var(--black);border-radius:6px;box-shadow:2px 2px 0 var(--black);transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.ms-ico img{width:28px;height:28px;display:block;transition:transform .35s var(--ease)}
+.ms-btn:hover .ms-ico{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--black)}
+.ms-btn:active .ms-ico{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--black)}
+.ms-btn[aria-expanded="true"] .ms-ico{transform:translate(2px,2px);box-shadow:0 0 0 var(--black)}   /* aperto: il comando resta premuto */
+.ms-btn:focus-visible{outline:none}.ms-btn:focus-visible .ms-ico{outline:2px solid var(--lime);outline-offset:3px}
+.ms-lista{position:absolute;top:calc(100% + 12px);right:0;min-width:230px;display:grid;gap:2px;padding:6px;background:var(--white);border:1.5px solid var(--black);border-radius:6px;box-shadow:2px 2px 0 var(--black);
+  opacity:0;visibility:hidden;transform:translateY(-8px);transform-origin:top right;transition:opacity .25s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+.msito.aperto .ms-lista{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .3s var(--ease),visibility 0s}
+.ms-lista a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:4px;color:var(--black);text-decoration:none;font:700 14px/1 var(--mono);text-transform:uppercase;letter-spacing:.02em;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.ms-lista .n{display:inline-block;padding:3px 5px;background:var(--black);color:var(--white);font-size:11px;line-height:1}
+.ms-lista .t{flex:1}
+.ms-lista .fr{width:14px;height:14px;opacity:0;transform:translateX(-6px);transition:opacity .2s var(--ease),transform .25s var(--ease)}
+.ms-lista a:hover,.ms-lista a:focus-visible,.ms-lista a[aria-current="page"]{background:var(--black);color:var(--lime);outline:none}   /* come le colonne aperte in fondo al racconto */
+.ms-lista a[data-k="game"]:hover,.ms-lista a[data-k="game"]:focus-visible{background:var(--blue)}
+.ms-lista a:hover .n,.ms-lista a:focus-visible .n,.ms-lista a[aria-current="page"] .n{background:var(--white);color:var(--black)}
+.ms-lista a:hover .fr,.ms-lista a:focus-visible .fr,.ms-lista a[aria-current="page"] .fr{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.ms-lista,.msito.aperto .ms-lista{transition:none;transform:none}}
+
+/* ================= 01 · RACCONTO: mappa ferma, schede che scorrono ================= */
+.mapzone{position:relative}
+.stage{position:sticky;top:0;height:var(--vh);margin-bottom:calc(var(--vh) * -1);overflow:hidden;z-index:0}
+.frame{position:absolute;inset:0;background:#fff;overflow:hidden;transform-origin:50% 55%;
+  transition:transform .75s var(--ease),border-radius .75s var(--ease),box-shadow .75s var(--ease)}
+.frame iframe{height:100%;pointer-events:none;transform:translateZ(0)}   /* mappa su un suo livello: i fumetti sopra non la fanno ridisegnare */
+
+.story{position:relative;z-index:1;pointer-events:none}
+.step{min-height:calc(var(--vh) * .9);display:flex;align-items:center;padding:calc(var(--nav) + var(--s7)) var(--edge) var(--s7)}
+.step.r{justify-content:flex-end}
+.step.first{min-height:var(--vh);align-items:center;justify-content:center;padding:var(--s7) var(--edge)}   /* apertura del racconto: box al centro dello schermo */
+.step.ultimo{display:block;height:calc(var(--vh) * 1.4);min-height:0;padding:0}   /* chiusura: il box arriva al centro e resta fermo per uno schermo di scorrimento */
+.step.ultimo .fermo{position:sticky;top:0;height:var(--vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);padding:var(--s7) var(--edge)}
+.step.first{position:relative}
+/* scritte per scorrere (Figma DESIGN 172:5138, "Counter"): in basso al centro dello schermo; riquadro bianco, bordo 1,5, angoli 6, ombra piena; mono bold 23/25, freccia blu che pulsa */
+.scorri{position:absolute;left:50%;bottom:clamp(22px,3.8vh,42px);translate:-50% 0;z-index:2;margin:0;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;pointer-events:none;
+  color:var(--white);font:700 13px/16px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}   /* senza box: testo chiaro sull'ombra scura in basso */
+.scorri .fr{display:grid;place-items:center;width:15px;height:15px;color:var(--lime);filter:drop-shadow(0 1px 4px rgba(0,0,0,.5));animation:cue 1.8s var(--ease-io) infinite}
+.scorri .fr svg{width:15px;height:15px}
+.ap-scorri{position:fixed;z-index:44;transition:opacity .45s var(--ease)}   /* "Scorri la storia" resta per tutto il racconto, poi lascia il posto a "Scorri per il menu" */
+.ap-scorri.via,body[data-vista] .ap-scorri{opacity:0}
+@media (max-width:820px){.scorri{font-size:12px;line-height:15px}.scorri .fr,.scorri .fr svg{width:14px;height:14px}}   /* fuori dal box: continuando a scorrere salgono le colonne */
+
+.card{position:relative;pointer-events:auto;width:min(400px,100%);background:var(--white);color:var(--black);border:var(--b);border-radius:var(--r-l);box-shadow:var(--sh-l);padding:var(--s6) var(--s5) var(--s5)}
+/* l'anno è l'etichetta della scheda, come nei documenti dell'archivio */
+.year{position:absolute;top:-17px;left:var(--s5);height:34px;padding:0 var(--s3);display:grid;place-items:center;background:var(--lime);border:var(--b);border-radius:var(--r-m);box-shadow:var(--sh-s);
+  font:700 15px/1 var(--mono);letter-spacing:.01em}
+.card h2{margin:0 0 var(--s3);font:700 clamp(24px,2vw,30px)/1.05 var(--cond);text-transform:uppercase}
+.card p{font-size:16px;line-height:1.55;color:var(--ink2);max-width:62ch}
+
+/* ===== schede del racconto come i box notifica del gioco (sorgenti/game-stile.css, .fbox): tondo rosso dentro il riquadro a sinistra,
+   a destra etichetta nera, titolo su fascia lime e testo; triangolino con contorno e ombra già disegnati (immagini/gioco/interfaccia/punta-*.svg) ===== */
+.card.fb{width:min(500px,100%);padding:17.5px 17.5px 22px 90.5px;border:var(--b);border-radius:var(--r-s);box-shadow:var(--sh-s);display:flex;flex-direction:column;align-items:flex-start;overflow:visible}
+.card.fb .year{position:static;height:25px;padding:1px 10px;display:flex;align-items:center;background:var(--black);color:var(--white);border:0;border-radius:0;box-shadow:none;font:700 16px/19px var(--mono);letter-spacing:0;text-transform:uppercase}
+.card.fb h2{align-self:stretch;margin:0;padding:6px 12px;background:var(--lime);font:700 16px/19px var(--mono);text-transform:uppercase;color:#1E1E1E}
+.card.fb p{margin-top:13px;padding:0 12px 0 0;font:500 15px/1.35 var(--sans);color:#1E1E1E;text-wrap:pretty}   /* niente parole da sole sull'ultima riga */
+.card.fb .f-av{position:absolute;left:17.5px;top:17.5px;width:60px;height:60px;pointer-events:none}
+.card.fb .f-av::before{content:"";position:absolute;left:2px;top:2px;width:58px;height:58px;border-radius:50%;background:var(--black)}
+.card.fb .f-av::after{content:"";position:absolute;left:0;top:0;width:58px;height:58px;box-sizing:border-box;border-radius:50%;background:var(--red);border:var(--b)}
+.card.fb .f-av img{position:absolute;z-index:1;left:14px;top:17px;width:30px;height:24px}
+.card.fb .punta{position:absolute;left:calc(var(--tail,50%) - 18px);top:calc(100% - 3px);width:38px;height:26px;background:url(immagini/gioco/interfaccia/punta-giu.svg) 0 0/100% 100% no-repeat}   /* --tail: la punta resta sul luogo anche se il fumetto è spostato per non uscire dallo schermo */
+@media (max-width:820px){.card.fb{padding:14px 14px 18px 70px}.card.fb .f-av{left:12px;top:14px;transform:scale(.78);transform-origin:0 0}.card.fb p{font-size:15px;padding-right:0}}
+/* fumetti del racconto sopra la mappa: posizione e comparsa li decide placeBubbles() */
+.bubbles{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.bubbles .card.fb{position:absolute;left:0;top:0;margin:0;width:min(500px,calc(100vw - 32px));opacity:0;visibility:hidden;transform-origin:50% 100%;will-change:transform,opacity}
+body[data-vista] .bubbles{display:none}
+.bubbles .card.fb.flip{transform-origin:50% 0}
+.bubbles .card.fb.flip .punta{top:auto;bottom:calc(100% - 3px);height:21px;background-image:url(immagini/gioco/interfaccia/punta-su.svg)}
+.bubbles .card.fb.lato-sx .punta{left:calc(100% - 3px);top:calc(var(--tail-y,50%) - 18px);width:26px;height:38px;background-image:url(immagini/gioco/interfaccia/punta-destra.svg)}   /* fumetto a sinistra dell'edificio: punta a destra */
+.bubbles .card.fb.lato-dx .punta{left:auto;right:calc(100% - 3px);top:calc(var(--tail-y,50%) - 18px);width:21px;height:38px;background-image:url(immagini/gioco/interfaccia/punta-sinistra.svg)}   /* fumetto a destra dell'edificio: punta a sinistra */
+/* ===== APERTURA (Figma DESIGN, pagina "vuoto", Group 246 + 247): misure del Figma in px moltiplicate per --k, che fa stare tutta la composizione (1307 × 690) nello schermo ===== */
+.apertura{--kc:min(calc(58vw / 1307),calc(var(--vh) * .52 / 690));--k:var(--kc);--t:calc(var(--k) * .78);display:flex;flex-direction:column;align-items:center;gap:calc(48 * var(--k))}
+.ap-comp{position:relative;width:calc(452 * var(--t) + 855 * var(--k));height:calc(485 * var(--t) + 252 * var(--k))}   /* il giallo (scala --t) e il bianco (scala --k) sovrapposti come nel Figma */
+.ap-titolo{position:absolute;left:0;top:0;width:calc(1193 * var(--t));height:calc(544 * var(--t));margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:calc(20 * var(--t));
+  background:var(--lime);border:calc(4 * var(--k)) solid var(--black);box-shadow:calc(5 * var(--k)) calc(6 * var(--k)) 0 var(--black);
+  font:400 calc(230 * var(--t))/calc(192 * var(--t)) var(--pixel);text-transform:uppercase;text-align:center;color:var(--black);white-space:nowrap}
+.ap-titolo>span{display:block}
+.ap-frase{position:absolute;left:calc(452 * var(--t));top:calc(485 * var(--t));width:calc(849 * var(--k));height:calc(199 * var(--k));margin:0;display:flex;align-items:center;padding:0 calc(60 * var(--k)) 0 calc(88 * var(--k));
+  background:var(--white);border:calc(4 * var(--k)) solid var(--black);box-shadow:calc(6 * var(--k)) calc(6 * var(--k)) 0 var(--black);
+  font:500 calc(34 * var(--k))/calc(36 * var(--k)) var(--sans);color:var(--black)}
+.ap-frase b{font-weight:700}
+   /* si capisce che si scorre: freccia che pulsa */
+@media (max-width:820px){
+  .apertura{--k:calc((100vw - 32px) / 1307)}
+  .ap-comp{height:auto;width:100%;display:flex;flex-direction:column;align-items:flex-end}
+  .ap-titolo{position:relative;width:calc(100% - 6px);height:auto;padding:18px 8px 22px;font-size:clamp(36px,12vw,64px);line-height:.84;border-width:2px;box-shadow:4px 5px 0 var(--black)}
+  .ap-frase{position:relative;left:auto;top:auto;width:88%;height:auto;margin-top:-18px;padding:16px 18px;font-size:16px;line-height:1.3;border-width:2px;box-shadow:4px 4px 0 var(--black)}
+  .ap-frase br{display:none}
+  .ap-fine .ap-frase{width:100%;margin-top:0}
+}
+/* chiusura (Group 249 + Frame 13): stesso box bianco dell'apertura, in flusso; sotto, a 26 px, il comando blu "Inizia l'esperienza" (228 × 48, mono bold 16) */
+.ap-fine{--k:calc(min(calc(58vw / 1307),calc(var(--vh) * .52 / 690)) * 1.12);gap:0}
+.ap-fine .ap-cta{position:relative;z-index:2;align-self:flex-end;margin:calc(-24 * var(--k)) calc(-40 * var(--k)) 0 0}   /* comando sovrapposto all'angolo in basso a destra del box */
+@media (max-width:820px){.ap-fine .ap-cta{margin:-14px -6px 0 0}}   /* chiusura: box bianco piu' grande dell'apertura */
+.ap-fine .ap-frase{position:relative;left:auto;top:auto}
+.ap-fine .ap-frase{height:auto;width:calc(1240 * var(--k));padding:calc(40 * var(--k)) calc(64 * var(--k)) calc(40 * var(--k)) calc(80 * var(--k));font-size:calc(25 * var(--k));line-height:calc(33 * var(--k));text-wrap:pretty}   /* box finale più lungo che alto, senza parole da sole a fine riga */
+.fr-r{display:block;text-wrap:pretty}
+.unite{white-space:nowrap}   /* parole che vanno sempre a capo insieme */   /* una frase per riga: l'a capo resta, e nessuna parola resta da sola in fondo */   /* testo lungo: il box cresce in altezza */
+@media (max-width:820px){.ap-fine .ap-frase{padding:16px 18px;font-size:16px;line-height:1.3}}
+.ap-cta{display:inline-flex;align-items:center;justify-content:space-between;gap:15px;width:276px;max-width:calc(100vw - 32px);height:56px;padding:0 17px 0 21px;background:var(--blue);color:var(--white);border:1.7px solid var(--black);border-radius:var(--r-s);box-shadow:2px 2px 0 var(--black);
+  font:700 17.8px/21px var(--mono);text-transform:uppercase;text-decoration:none;white-space:nowrap;pointer-events:auto;transition:transform var(--d1) var(--ease),box-shadow var(--d1) var(--ease)}
+.ap-cta img{width:20px;height:20px;flex:none;transition:transform var(--d2) var(--ease)}
+.ap-cta:hover img{transform:translateX(4px)}
+@media (max-width:820px){.ap-cta{width:auto;height:50px;font-size:16px}.ap-cta img{width:18px;height:18px}}
+.ap-cta:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--black)}
+.ap-cta:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--black);transition-duration:.06s}
+.ap-cta:focus-visible{outline:2px solid var(--black);outline-offset:3px}
+/* intro: il comando blu sotto il box bianco, spostato a sinistra e sovrapposto al suo bordo (come nel riferimento) */
+.ap-cta-intro{position:absolute;z-index:2;left:calc(452 * var(--t) - 85 * var(--k));top:calc(485 * var(--t) + 180 * var(--k));line-height:1}
+.ap-cta-intro,.ap-fine .ap-cta{width:max(230px,calc(350 * var(--kc)));height:max(46px,calc(72 * var(--kc)));padding:0 calc(22 * var(--kc)) 0 calc(27 * var(--kc));font-size:max(14px,calc(22 * var(--kc)))}   /* i due comandi hanno la stessa misura */
+.ap-cta-intro img,.ap-fine .ap-cta img{width:max(18px,calc(26 * var(--kc)));height:max(18px,calc(26 * var(--kc)))}
+@media (max-width:820px){.ap-cta-intro{position:relative;left:auto;top:auto;align-self:flex-start;margin-top:-10px;width:auto;height:50px;padding:0 17px 0 21px;font-size:16px}}
+/* scheda di apertura */
+.hero{--rp:clamp(18px,1.8vw,28px);width:min(960px,100%);padding:clamp(28px,3vw,48px) clamp(28px,3vw,48px) 0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(28px,3.6vw,64px);align-items:start}   /* orizzontale: titolo a sinistra, testo a destra, allineati in alto */
+.hero>h1,.hero>.titolo{grid-row:1 / span 2;align-self:start;margin-top:-.04em}
+.hero .row{grid-column:1 / -1;justify-content:center}   /* riga lunga quanto il box, comando al centro */
+.hero h1,.hero .titolo{margin:0;font:400 clamp(44px,4.6vw,68px)/.92 var(--pixel);text-transform:uppercase;letter-spacing:.01em;color:var(--black)}
+.hero h1 b,.hero .titolo b{font-weight:400;color:var(--black)}
+.hero .meta{margin-top:var(--s3);font:600 12px/1.3 var(--mono);text-transform:uppercase;color:var(--mute)}
+.hero .row{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin-top:var(--s5);padding:var(--rp) 0;border-top:1.5px solid var(--line)}   /* stesso spazio sopra e sotto: il comando sta al centro tra la riga e il fondo del box */
+@keyframes cue{50%{transform:translateY(4px)}}
+
+/* ingresso delle schede: la scheda si "srotola" dal basso mentre la mappa cambia anno.
+   Senza JS (o con movimento ridotto) le schede sono semplicemente visibili. */
+/* schede del racconto: trasparenza e spostamento seguono lo scorrimento (--o, --y dallo script), niente animazioni a tempo */
+.js .step .card{opacity:var(--o,1);transform:translateY(var(--y,0px));will-change:transform,opacity}
+/* Lenis (scorrimento morbido): regole consigliate dalla libreria */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+.lenis.lenis-scrolling iframe{pointer-events:none!important}   /* mentre la pagina scorre le iframe non rubano la rotella */
+/* testi divisi da SplitText: righe con maschera, parole che si accendono */
+.split-line{overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.split-word{will-change:opacity}
+
+/* a che punto del racconto sei */
+.prog{position:fixed;left:50%;bottom:calc(clamp(22px,3.8vh,42px) + 26px);z-index:44;display:flex;gap:4px;transform:translateX(-50%);transition:opacity var(--d3) var(--ease)}   /* pallini del racconto: in basso al centro, sopra la scritta per scorrere */
+.prog button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;cursor:var(--cur-mano)}
+.prog button:hover i:not(.on){background:var(--blue);transform:scale(1.2)}   /* hover: blu */
+.prog button:focus-visible{outline:2px solid var(--lime);outline-offset:1px;border-radius:50%}
+.prog i{width:10px;height:10px;border:var(--b);border-radius:50%;background:var(--white);transition:background-color var(--d2),transform .4s var(--ease)}   /* un solo bordo nero */
+.prog i.on{background:var(--lime);transform:scale(1.35)}   /* scheda attuale: gialla */
+body:not(.in-story) .prog{opacity:0;pointer-events:none}
+
+/* ===== PANNELLI a fine racconto: quattro colonne a tutto schermo che salgono una dopo l'altra (la posizione la dà lo scorrimento, --py).
+   Qui la pagina finisce. Stile del box menu Figma "sito fine scroll": numero su etichetta nera, titolo su fascia lime, testo ===== */
+.step.scelta{position:relative;z-index:6;height:var(--vh);min-height:0;padding:0;display:block}   /* i pannelli in ritardo non allungano la pagina: la parte tagliata è sotto lo schermo */
+.pannelli{position:absolute;inset:0 0 var(--foot);display:flex;pointer-events:auto;overflow:clip}   /* i pannelli in ritardo non allungano la pagina; verso l'alto il riquadro può allungarsi (--aggancio) */
+.pan{flex:1 1 0;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:clamp(28px,3.4vw,64px) clamp(20px,2.2vw,44px) clamp(32px,4.4vh,56px);
+  background:var(--white);color:var(--black);border-left:1.5px solid var(--black);transform:translate3d(0,var(--py,0px),0);overflow:hidden}
+.pan:first-child{border-left:0}
+.pan>*{position:relative;z-index:1}
+.pan .n{align-self:flex-start;height:clamp(28px,1.9vw,36px);padding:1px 12px;display:flex;align-items:center;background:var(--black);color:var(--white);font:700 clamp(15px,1.1vw,21px)/1 var(--mono)}
+.pan .giu{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(16px,1.8vw,32px)}
+.pan .t{padding:8px 16px;background:var(--lime);font:700 clamp(24px,2.5vw,46px)/1.05 var(--mono);text-transform:uppercase;transition:background-color var(--d2) var(--ease),color var(--d2) var(--ease),transform var(--d2) var(--ease)}
+.pan .d{max-width:340px;font:500 clamp(14px,1vw,19px)/1.3 var(--sans);color:#1E1E1E}
+.pan .vai{display:inline-flex;align-items:center;gap:var(--s2);font:700 13px/1 var(--mono);text-transform:uppercase}
+.pan .vai svg{width:22px;height:22px;display:block;transition:transform var(--d2) var(--ease)}
+.pan:hover .t,.pan:focus-visible .t{background:var(--black);color:var(--lime);transform:translateX(4px)}
+.pan:hover .vai svg{transform:translateX(4px)}
+.pan:active .t{transform:translateX(2px) translateY(1px);transition-duration:.06s}
+.pan:focus-visible{outline:2.5px solid var(--blue);outline-offset:-6px}
+/* VERSIONE 1 (Figma SFITTI-new "menu 4" 2262:7146 a riposo, "menu 5" 2262:7220 col mouse sopra), misure del frame 1920 × 1092 in --u.
+   A riposo: quattro colonne uguali, Game rossa con la fascia bianca.
+   Col mouse (solo dopo il primo movimento a pannelli fermi: classe .armati, vedi lo script): la colonna si allarga (1020) e diventa nera,
+   con l'anteprima nella proporzione delle schermate (1920 × 1247) e APRI in rosso; le altre si stringono (300) e tengono numero e titolo piccoli */
+:root:not(.v2) .pannelli{--eh:cubic-bezier(.65,0,.35,1);--u:min(calc(100vw / 1920),calc((var(--vh) - var(--foot)) / 1092))}
+:root:not(.v2) .pan{contain:layout paint;justify-content:flex-start;padding:calc(60 * var(--u)) calc(60 * var(--u)) calc(101 * var(--u));border-top:1.5px solid var(--black);transition:flex-grow .8s var(--eh),background-color .5s var(--eh)}
+:root:not(.v2) .pan .giu{display:contents}   /* titolo sotto il numero, testo e APRI in fondo */
+:root:not(.v2) .pan .n{order:0;flex:none;justify-content:center;text-align:center;height:calc(54 * var(--u));min-width:calc(72 * var(--u));padding:0 calc(15 * var(--u));font:700 calc(31 * var(--u))/1 var(--mono);transition:transform .7s var(--eh),background-color .5s var(--eh),color .5s var(--eh)}
+:root:not(.v2) .pan .t{order:1;flex:none;align-self:flex-start;display:flex;align-items:center;width:auto;max-width:none;white-space:nowrap;height:calc(70 * var(--u));padding:0 calc(18 * var(--u));
+  font:600 calc(31 * var(--u))/1.14 var(--sans);text-transform:uppercase;color:var(--black);background:var(--lime);transition:transform .7s var(--eh),background-color .5s var(--eh),color .5s var(--eh)}
+:root:not(.v2) .pan .d{order:4;margin-top:calc(30 * var(--u));width:calc(340 * var(--u));max-width:none;font:500 calc(19.25 * var(--u))/1.19 var(--sans);color:#1E1E1E;transition:opacity .3s var(--ease),color .35s var(--ease)}
+:root:not(.v2) .pan .vai{order:3;margin-top:auto;align-self:flex-start;position:relative;z-index:2;height:calc(36 * var(--u));gap:calc(8 * var(--u));font:700 calc(23 * var(--u))/1 var(--sans);color:var(--red);visibility:hidden;opacity:0;transition:opacity .3s var(--ease)}
+:root:not(.v2) .pan .vai svg{width:calc(23 * var(--u));height:calc(23 * var(--u));transition:transform .35s var(--ease)}
+/* anteprima: stessa proporzione di quello che si vede aprendo la sezione (larghezza dello schermo / altezza meno il menu),
+   le immagini sono catturate così (immagini/sito/anteprime/, 1920 × 1020; il gioco 1920 × 1080) */
+:root:not(.v2) .pan>.ant{position:absolute;z-index:1;left:calc(63 * var(--u));top:calc(222 * var(--u));width:calc((100vw - 480 * var(--u) - 6px) * .625 - 6 * var(--u));aspect-ratio:var(--ar-sez,1.882);height:auto;margin:0;flex:none;order:2;
+  border:1.5px solid var(--white);border-radius:var(--r-s);box-shadow:none;background:#E5E5E5;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(24px);transition:opacity .4s var(--eh),transform .6s var(--eh)}
+:root:not(.v2) .pan>.ant img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+:root:not(.v2) .pan[data-go="game"]>.ant{aspect-ratio:var(--ar-gioco,1.778)}   /* il gioco è a schermo intero, senza il menu del sito */
+/* a riposo: solo Game è blu, fascia del titolo bianca, testo bianco (passando su un'altra colonna torna bianca); aperta resta blu */
+:root:not(.v2) .pan[data-go="game"]{background:var(--blue)}
+:root:not(.v2) .pan[data-go="game"] .t{background:var(--white)}
+:root:not(.v2) .pan[data-go="game"] .d{color:var(--white)}
+:root:not(.v2) .pan:active .t{transform:translateY(1px)}
+@media (hover:hover) and (min-width:821px){
+  /* colonna aperta (.su, data dallo script dopo una breve sosta del mouse o col tasto Tab): cambiano solo larghezza (GSAP) e colori */
+  :root:not(.v2) .pannelli .pan.su{flex-grow:5;background:var(--black)}
+  :root:not(.v2) .pannelli .pan.su .n{background:var(--white);color:var(--black)}
+  :root:not(.v2) .pannelli .pan.su .t{background:var(--lime)}
+  :root:not(.v2) .pannelli .pan.su .d{color:var(--white)}
+  :root:not(.v2) .pannelli .pan[data-go="game"].su{background:var(--blue)}
+  :root:not(.v2) .pannelli .pan[data-go="game"].su .vai{color:var(--white)}   /* "Gioca" bianco: il rosso sul blu non si legge */
+  :root:not(.v2) .pannelli .pan.su .vai{visibility:visible;opacity:1;transition:opacity .5s var(--eh) .3s}
+  :root:not(.v2) .pannelli .pan.su>.ant{opacity:1;transform:none;transition:opacity .6s var(--eh) .22s,transform .9s var(--ease) .22s}
+  /* colonne strette: bianche, numero e titolo rimpiccioliti con una trasformazione (niente ricalcolo del testo), niente frase */
+  :root:not(.v2) .pannelli.aperta .pan:not(.su){background:var(--white)}
+  :root:not(.v2) .pannelli.aperta .pan:not(.su) .n{background:var(--black);color:var(--white)}
+  :root:not(.v2) .pannelli.aperta .pan:not(.su) .t{background:var(--lime)}
+  :root:not(.v2) .pannelli.aperta .pan:not(.su) .d{opacity:0}
+  :root:not(.v2) .pannelli .pan .d{transition:opacity .45s var(--eh),color .8s var(--eh)}
+  /* senza GSAP: le stesse trasformazioni con le transizioni CSS */
+  :root:not(.v2):not(.gsm) .pannelli.aperta .pan:not(.su) .n{transform:translateX(calc(-13 * var(--u))) scale(.62)}
+  :root:not(.v2):not(.gsm) .pannelli.aperta .pan:not(.su) .t{transform:translate(calc(-13 * var(--u)),calc(-54 * var(--u) * .38)) scale(.62)}
+}
+:root:not(.v2) .pan .n,:root:not(.v2) .pan .t{transform-origin:0 0;will-change:transform}
+:root:not(.v2) .pan .d{white-space:normal}   /* larghezza fissa: mentre le colonne si stringono il testo non va a capo di continuo */
+:root.gsm:not(.v2) .pan{transition:background-color .55s var(--eh)}   /* con GSAP larghezza e misure le anima lo script */
+:root.gsm:not(.v2) .pan .n,:root.gsm:not(.v2) .pan .t{transition:background-color .55s var(--eh),color .55s var(--eh)}
+:root.gsm:not(.v2) .pannelli.lento .pan,:root.gsm:not(.v2) .pannelli.lento .pan .n,:root.gsm:not(.v2) .pannelli.lento .pan .t,:root.gsm:not(.v2) .pannelli.lento .pan .d{transition-duration:1.2s}   /* arrivo: i colori sfumano insieme all'apertura */
+:root:not(.v2) .pannelli.lento .pan.su>.ant{transition:opacity .9s var(--eh) .7s,transform 1.2s var(--ease) .7s}
+:root:not(.v2) .pannelli.lento .pan.su .vai{transition:opacity .8s var(--eh) .9s}
+@media (max-width:820px){   /* telefono: fasce una sopra l'altra, misure fisse leggibili, niente anteprima */
+  :root:not(.v2) .pannelli{--u:.6px}
+  :root:not(.v2) .pan{padding:var(--s4)}
+  :root:not(.v2) .pan .d{width:auto;font-size:14px;margin-top:auto}
+  :root:not(.v2) .pan .vai{display:none}
+}
+.anteprime{display:none}
+/* ritorno dalle sezioni: le colonne salgono una dopo l'altra mentre il velo si apre */
+.pannelli.entra .pan{animation:panIn .9s var(--ease) backwards}
+.pannelli.entra .pan:nth-child(2){animation-delay:.07s}.pannelli.entra .pan:nth-child(3){animation-delay:.14s}.pannelli.entra .pan:nth-child(4){animation-delay:.21s}
+@keyframes panIn{from{opacity:0;transform:translate3d(0,56px,0)}}
+@media (prefers-reduced-motion:reduce){.pannelli.entra .pan{animation:none}}
+/* VERSIONE 2 (Figma SFITTI-new 2261:6949): quattro rettangoli a sinistra (480 su 1920), quello attivo è rosso; a destra l'anteprima della sezione */
+.v2 .pannelli{display:grid;grid-template-columns:25% 1fr;grid-template-rows:repeat(4,1fr)}
+.v2 .pan{grid-column:1;transform:none;justify-content:flex-start;padding:clamp(24px,2.8vw,53px) clamp(24px,3.1vw,60px);border:0;border-right:var(--b);border-bottom:var(--b);background:var(--white);transition:background-color var(--d2) var(--ease)}
+.v2 .pan:last-of-type{border-bottom:0}
+.v2 .pan>.ant,.v2 .pan .vai{display:none}
+.v2 .pan .giu{width:min(361px,100%);gap:clamp(18px,1.9vw,36px)}
+.v2 .pan .n{height:clamp(26px,1.57vw,30px);font-size:clamp(15px,1vw,19.25px)}
+.v2 .pan .t{align-self:stretch;padding:7px 14px;font:700 clamp(15px,1vw,19.25px)/1.19 var(--mono)}
+.v2 .pan .d{font:500 clamp(14px,1vw,19.25px)/1.19 var(--sans)}
+.v2 .pan:hover .t{background:var(--lime);color:var(--black);transform:none}
+.v2 .pan.attiva{background:var(--red)}
+.v2 .pan.attiva .d{color:var(--white)}
+.v2 .anteprime{display:block;grid-column:2;grid-row:1/-1;position:relative;overflow:hidden;background:#E5E5E5;cursor:var(--cur-mano)}
+.anteprime img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0;opacity:0;transform:scale(1.04);transition:opacity .45s var(--ease),transform 1.2s var(--ease)}
+.anteprime img.on{opacity:1;transform:none}
+
+/* ================= SEZIONI: schermate fisse sotto il menu; si vede quella in body[data-vista] ================= */
+html.ferma,html.ferma body{overflow:hidden}   /* nelle sezioni la pagina non scorre */
+body[data-vista] .story,body[data-vista] .prog{visibility:hidden}
+body.coperta:not([data-vista]) .stage{visibility:hidden}   /* colonne arrivate: la mappa sotto non serve */
+.vista{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;padding-top:var(--nav);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}
+body[data-vista="mappa"] #mappa,body[data-vista="inventario"] #inventario,body[data-vista="forum"] #forum{opacity:1;visibility:visible;transition:opacity .35s var(--ease)}
+
+/* MAPPA: la mappa del racconto a tutto schermo sotto il menu, da usare */
+#mappa{bottom:auto;background:var(--white)}
+body[data-vista="mappa"] .stage{position:fixed;left:0;right:0;bottom:0;top:var(--nav);height:auto;margin:0;z-index:20}
+body[data-vista="mappa"] .frame iframe{pointer-events:auto}
+body[data-vista]:not([data-vista="mappa"]) .stage{visibility:hidden}
+.ui{position:absolute;left:var(--gut);bottom:var(--gut);z-index:2;display:flex;gap:var(--s3);flex-wrap:wrap;
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity var(--d2),transform .4s var(--ease)}
+body[data-vista="mappa"] .ui{opacity:1;transform:none;pointer-events:auto;transition:opacity .5s var(--ease) .25s,transform .7s var(--ease) .25s}
+.flt{height:44px;padding:0 var(--s4) 0 var(--s3);display:inline-flex;align-items:center;gap:var(--s3);background:var(--white);color:var(--black);border:var(--b);border-radius:var(--r-m);box-shadow:var(--sh-m);
+  font:700 13px/1 var(--mono);text-transform:uppercase}
+.flt i{width:16px;height:16px;border-radius:50%;border:var(--b);background:var(--c);transition:background-color var(--d2),transform var(--d2) var(--ease)}
+.flt[aria-pressed="true"]{background:var(--c)}
+.flt[aria-pressed="true"] i{background:var(--white);transform:scale(.8)}
+.flt[data-k="privatizzazioni"][aria-pressed="true"]{color:var(--white)}
+/* scheda informativa dell'edificio cliccato: sotto la timeline della mappa (20 px dal bordo + 60 px di altezza) */
+.info{position:absolute;right:var(--gut);top:98px;z-index:3;width:min(340px,calc(100vw - 40px));max-height:calc(100% - 98px - var(--gut));overflow:auto;overscroll-behavior:contain;
+  background:var(--white);color:var(--black);border:var(--b);border-radius:var(--r-l);box-shadow:var(--sh-l);padding:var(--s5);
+  opacity:0;transform:translateX(16px);clip-path:inset(0 0 0 100%);pointer-events:none;transition:opacity .2s,transform .3s var(--ease),clip-path .3s var(--ease)}
+.info.on{opacity:1;transform:none;clip-path:inset(-12px -12px -12px -12px);pointer-events:auto;transition:opacity .3s,transform .55s var(--ease),clip-path .55s var(--ease)}
+.info .x{position:absolute;top:var(--s3);right:var(--s3);width:36px;height:36px;display:grid;place-items:center;background:var(--red);border:var(--b);border-radius:var(--r-s);box-shadow:var(--sh-s)}   /* bottone Comando "Chiudi" del gioco, in piccolo */
+.info .x img{width:28px;height:28px;display:block;transform:rotate(45deg)}
+.info h3{margin:0 44px var(--s2) 0;font:700 24px/1.05 var(--cond);text-transform:uppercase}
+.info .tag{display:inline-block;margin-bottom:var(--s4);padding:5px var(--s2) 4px;border:var(--b);border-radius:var(--r-s);font:700 11px/1 var(--mono);text-transform:uppercase;background:var(--c,#fff)}
+.info .price{display:grid;gap:var(--s1);margin-bottom:var(--s4);padding:var(--s3) var(--s4);background:var(--lime);border:var(--b);border-radius:var(--r-m);box-shadow:var(--sh-s)}
+.info .price b{font:700 30px/1 var(--mono);letter-spacing:-.02em;color:var(--blue)}
+.info .price small{margin-top:var(--s1);font:700 11px/1.25 var(--mono);text-transform:uppercase}
+.info .price em{font:600 11px/1.25 var(--mono);font-style:normal;color:#333}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s4);margin-bottom:var(--s4);font-size:14px;line-height:1.35}
+.info dt{font:700 11px/1.6 var(--mono);text-transform:uppercase;color:var(--mute)}
+.info p{font-size:14.5px;line-height:1.5;color:var(--ink2)}
+
+/* INVENTARIO e FORUM: come prima, intestazione + pagina incorporata alta quanto il resto dello schermo */
+#inventario{background:#E5E5E5}
+.pinbox{flex:1;min-height:0}
+.pinbox iframe{height:100%}
+#forum{background:var(--white);overflow-y:auto;overscroll-behavior:contain}
+#forumframe{flex:1;min-height:0;height:auto;background:var(--white)}
+/* piè di pagina: solo nella schermata delle colonne, in fondo, bianco; le colonne si fermano sopra */
+.foot{position:absolute;left:0;right:0;bottom:0;z-index:2;height:var(--foot);box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:var(--s5);flex-wrap:wrap;padding:0 var(--gut);
+  background:var(--white);border-top:1.5px solid var(--black);font:500 12px/1.5 var(--mono);text-transform:uppercase;color:#5c5c5c;text-align:center;pointer-events:auto}
+
+/* ================= FOCUS, SCHERMI, MOVIMENTO ================= */
+:where(a,button):focus{outline:none}
+:where(a,button):focus-visible{outline:2.5px solid var(--lime);outline-offset:3px}
+.card :where(a,button):focus-visible,.ui :where(button):focus-visible,.info :where(button):focus-visible{outline-color:var(--blue)}
+@media (max-width:820px){
+  :root{--nav:56px}
+  #forumframe{flex:none}
+  .step,.step.r{justify-content:center;align-items:flex-end;padding:calc(var(--nav) + var(--s5)) var(--s4) var(--s6)}
+  .card,.hero{width:100%;padding:var(--s6) var(--s5) var(--s5)}
+  .hero{grid-template-columns:1fr;padding-bottom:0}.hero>h1,.hero>.titolo{grid-row:auto;margin-bottom:var(--s4)}.hero .row{grid-column:auto}
+  .step.first{align-items:center;padding:var(--s5) var(--s4)}.step.ultimo .fermo{padding:var(--s5) var(--s4)}
+  .prog{display:none}
+  .pannelli{flex-direction:column}   /* telefono: quattro fasce una sopra l'altra */
+  .pan>.ant{display:none}
+  .v2 .pannelli{grid-template-columns:1fr}.v2 .anteprime{display:none}.v2 .pan{border-right:0}
+  .pan{border-left:0;border-top:1.5px solid var(--black);padding:var(--s4) var(--s4) var(--s4);justify-content:center;gap:var(--s3)}
+  .pan:first-child{border-top:0}
+  .pan .giu{gap:var(--s2)}.pan .vai{display:none}
+  .info{left:12px;right:12px;width:auto;top:auto;bottom:76px;max-height:46%}
+  .ui{left:12px;bottom:12px}
+  .flt{height:40px;font-size:12px}
+}
+@media (max-width:520px){.pan .d{font-size:13px}}
+@media (max-height:560px){.pan .d{display:none}}
+/* ombre sopra e sotto durante il racconto, come sulla mappa del gioco */
+.stage::before,.stage::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none;transition:opacity .5s var(--ease)}
+.stage::before{top:0;height:clamp(170px,16vw,310px);background:linear-gradient(rgba(0,0,0,.74),rgba(0,0,0,.56) 16%,rgba(0,0,0,.38) 33%,rgba(0,0,0,.23) 50%,rgba(0,0,0,.12) 66%,rgba(0,0,0,.05) 81%,rgba(0,0,0,.012) 93%,rgba(0,0,0,0))}   /* sfumature lunghe e con curva morbida: non si vede dove finiscono */
+.stage::after{bottom:0;height:clamp(220px,21vw,400px);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.015) 7%,rgba(0,0,0,.06) 19%,rgba(0,0,0,.15) 34%,rgba(0,0,0,.29) 50%,rgba(0,0,0,.48) 66%,rgba(0,0,0,.7) 83%,rgba(0,0,0,.9))}
+body[data-vista] .stage::before,body[data-vista] .stage::after{opacity:0}
+/* menu: le parole rosse (Gioca, Esplora, Scopri, Racconta) sono sottolineate e reagiscono al mouse */
+:root:not(.v2) .pan .vai{cursor:var(--cur-mano)}
+:root:not(.v2) .pan .vai .vt{position:relative}
+:root:not(.v2) .pan .vai .vt::after{content:"";position:absolute;left:0;right:0;bottom:-.2em;height:.08em;min-height:1.5px;background:currentColor;transition:height .25s var(--ease),bottom .25s var(--ease)}   /* sottolineatura disegnata: cresce in modo sicuro e morbido */
+:root:not(.v2) .pannelli .pan.su:not([data-go="game"]) .vai{color:var(--blue)}   /* sulle colonne nere le parole sono blu */
+:root:not(.v2) .pannelli .pan.su .vai:hover .vt::after{height:.17em;bottom:-.24em}   /* hover sulla parola: stesso colore, sottolineatura più spessa e freccia avanti */
+:root:not(.v2) .pannelli .pan.su .vai:hover svg{transform:translateX(8px)}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .js .step .card{transform:none}
+}
+</style>
+<script>/* intro: titolo, box e comando restano nascosti finché non parte la loro animazione (niente lampo iniziale) */if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro-attesa');setTimeout(()=>document.documentElement.classList.remove('intro-attesa'),6000)}</script>
+<style>.intro-attesa .ap-titolo,.intro-attesa .ap-frase,.intro-attesa .ap-cta-intro,.intro-attesa .ap-scorri,.intro-attesa .prog,.intro-attesa .msito{opacity:0!important}</style>
+<style id="cursori">:root{--cur-freccia:url(immagini/gioco/interfaccia/cursore-freccia.svg) 1 1,default;--cur-mano:url(immagini/gioco/interfaccia/cursore-mano.svg) 6 1,pointer;--cur-presa:url(immagini/gioco/interfaccia/cursore-presa.svg) 9 9,grab}html,body{cursor:var(--cur-freccia)}:where(a[href],button:not(:disabled),summary,select,[role=button],input[type=checkbox],input[type=radio],label[for]){cursor:var(--cur-mano)}</style>
+</head>
+<body>
+
+<div class="veil" aria-hidden="true"></div>
+<nav class="prog" aria-label="Passi del racconto"><button type="button" aria-label="Apertura"><i></i></button><button type="button" aria-label="2001"><i></i></button><button type="button" aria-label="2007–2012"><i></i></button><button type="button" aria-label="2026"><i></i></button><button type="button" aria-label="Inizia l’esperienza"><i></i></button><button type="button" aria-label="Sezioni"><i></i></button></nav>
+
+<header class="nav" aria-label="Sezione">
+  <a class="indietro" href="#sezioni" data-nav="colonne" aria-label="Torna alle sezioni" title="Torna alle sezioni"><img src="immagini/sito/freccia-avanti.svg" alt=""></a>
+  <span class="tit" aria-live="polite"></span>
+</header>
+
+<div class="msito">
+  <button class="ms-btn" type="button" aria-expanded="false" aria-controls="ms-lista"><span class="ms-lab">Menu</span><span class="ms-ico"><img src="immagini/sito/menu.svg" alt=""></span></button>
+  <nav class="ms-lista" id="ms-lista" aria-label="Sezioni del sito">
+    <a href="game.html?subito" data-k="game"><span class="n">01</span><span class="t">Game</span><svg class="fr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a href="#mappa" data-k="mappa"><span class="n">02</span><span class="t">Mappa</span><svg class="fr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a href="#inventario" data-k="inventario"><span class="n">03</span><span class="t">Inventario</span><svg class="fr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+    <a href="#forum" data-k="forum"><span class="n">04</span><span class="t">Forum</span><svg class="fr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a>
+  </nav>
+</div>
+
+<div class="mapzone" id="intro">
+  <div class="stage" aria-label="Mappa di Porta Nuova">
+    <div class="frame"><iframe id="mapframe" src="mappa.html?embed=1" title="Mappa isometrica di Porta Nuova"></iframe></div>
+    <!-- sezione Mappa: due filtri (gli edifici di ogni filtro si scelgono in mappa.html, blocco FILTRI) -->
+    <div class="ui" role="group" aria-label="Filtri">
+      <button class="flt" type="button" data-k="privatizzazioni" aria-pressed="false" style="--c:var(--red)"><i></i>Privatizzazioni</button>
+      <button class="flt" type="button" data-k="resistenza" aria-pressed="false" style="--c:var(--lime)"><i></i>Spazi di resistenza</button>
+    </div>
+    <aside class="info" id="info" aria-live="polite" data-lenis-prevent></aside>
+    <!-- fumetti del racconto: ancorati a un luogo della mappa (data-anchor), compaiono quando la loro sezione arriva -->
+    <div class="bubbles">
+    <div data-i="1" data-anchor="zgaribaldi" data-lato="dx" class="card fb cronaca">
+            <span class="f-av" aria-hidden="true"><img src="immagini/gioco/interfaccia/ic-cronaca.svg" alt=""></span>
+            <span class="year">2001</span>
+            <h2>Il vuoto urbano come affare</h2>
+            <p><span class="fr-r">La zona tra Isola e Porta Garibaldi per anni è stata uno spazio semicentrale, considerato “scucito” dal resto della città a causa di un grande vuoto non edificato.</span><span class="fr-r">Dagli anni ’60 questo vuoto ha sempre attratto progetti urbani e investitori, fino al 2001, quando è stato promosso il Piano di Intervento Integrato <span class="unite">(PII) Garibaldi&#8209;Repubblica.</span></span><span class="fr-r">Da qui parte una serie di interventi per riqualificare il quartiere, che poi verrà chiamato Porta Nuova.</span></p>
+            <span class="punta" aria-hidden="true"></span>
+          </div>
+    <div data-i="2" data-anchor="piazza" data-zona="piazza unicredit unicreditbc" data-lato="sx" class="card fb notizia">
+            <span class="f-av" aria-hidden="true"><img src="immagini/gioco/interfaccia/ic-cronaca.svg" alt=""></span>
+            <span class="year">2007–2012</span>
+            <h2>La città come investimento</h2>
+            <p><span class="fr-r">In questi anni si susseguono fondi d’investimento e logiche finanziarie che dettano le scelte su spazi pubblici e case.</span><span class="fr-r">Intrecci di capitali, norme e narrazioni cambiano progressivamente non solo l’aspetto del quartiere, ma anche le vite dei suoi abitanti.</span></p>
+            <span class="punta" aria-hidden="true"></span>
+          </div>
+    <div data-i="3" data-anchor="bosco" data-lato="dx" class="card fb cronaca">
+            <span class="f-av" aria-hidden="true"><img src="immagini/gioco/interfaccia/ic-cronaca.svg" alt=""></span>
+            <span class="year">2026</span>
+            <h2>Chi può ancora restare?</h2>
+            <p>A Milano affitti e prezzi crescono più dei salari, e studenti, famiglie e lavoratori si spostano sempre più lontano. In tutta Europa si scende in piazza per il diritto alla casa. Ma per chi vive queste trasformazioni ogni giorno, il fenomeno resta difficile da capire e da contrastare.</p>
+            <span class="punta" aria-hidden="true"></span>
+          </div>
+    </div>
+  </div>
+
+  <!-- racconto: ogni scheda porta la mappa a un anno (data-year) e a un luogo (data-place, data-zoom) -->
+  <div class="story">
+    <section class="step first" data-year="2004" data-place="" data-zoom="1">
+      <!-- apertura: Figma DESIGN, pagina "vuoto" (Group 246 + 247): riquadro lime col titolo, box bianco sovrapposto in basso a destra (senza la x) -->
+      <div class="apertura">
+        <div class="ap-comp">
+          <h1 class="ap-titolo"><span>Abitare<br>il vuoto</span></h1>
+          <p class="ap-frase"><span>La trasformazione di <b>Porta Nuova</b><br> tra <b>finanziarizzazione</b> dello spazio urbano<br> e <b>perdita identitaria del quartiere</b></span></p>
+          <a class="ap-cta ap-cta-intro" href="game.html?subito">Inizia l’esperienza<img src="immagini/sito/cta-esperienza.svg" alt="" aria-hidden="true"></a>
+        </div>
+
+      </div>
+      <p class="scorri ap-scorri"><span class="fr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 3v17M5 13l7 7 7-7"/></svg></span>Scorri la storia</p>
+    </section>
+    <section data-anchor="zgaribaldi" class="step" data-year="2001" data-place="zgaribaldi" data-zoom="1.25"></section>
+    <section data-anchor="piazza" class="step r" data-year="2012" data-place="piazza" data-zoom="1.55"></section>
+    <section data-anchor="bosco" class="step" data-year="2026" data-place="bosco" data-zoom="1.8"></section>
+    <!-- ultimo passo del racconto: la mappa torna alla grandezza iniziale, box centrato dedicato al gioco -->
+    <section class="step ultimo" data-year="2026" data-place="" data-zoom="1">
+      <div class="fermo">
+      <!-- chiusura: Figma DESIGN, pagina "vuoto" (Group 249 + Frame 13): box bianco come quello d'apertura, sotto il comando blu -->
+      <div class="apertura ap-fine">
+        <p class="ap-frase"><span><span class="fr-r">Abitare il vuoto ti permette di vivere la trasformazione di Porta Nuova.</span><span class="fr-r">Muoviti sulla mappa e incontra i suoi personaggi.</span><span class="fr-r">Completa le missioni, tra voci istituzionali e voci del quartiere, e scopri le dinamiche nascoste che hanno cambiato le vite degli abitanti.</span></span></p>
+        <a class="ap-cta" href="game.html?subito">Inizia l’esperienza<img src="immagini/sito/cta-esperienza.svg" alt="" aria-hidden="true"></a>
+      </div>
+      <p class="scorri scorri-menu"><span class="fr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M12 3v17M5 13l7 7 7-7"/></svg></span>Scorri per il menu</p>
+      </div>
+    </section>
+    <!-- fine del racconto: salgono i quattro pannelli; qui la pagina finisce -->
+    <section class="step scelta" data-year="2026" data-place="" data-zoom="1">
+      <nav class="pannelli" aria-label="Da dove vuoi partire">
+        <a class="pan" href="game.html?subito" data-go="game"><span class="ant" aria-hidden="true"><img src="immagini/sito/anteprime/game.jpg" alt="" loading="lazy"></span><span class="n">01</span><span class="giu"><span class="t">Game</span><span class="d">Inizia l’esperienza di gioco nel quartiere di Porta Nuova.<br>Completa tutte le missioni.</span><span class="vai"><span class="vt">Gioca</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+        <a class="pan" href="#mappa" data-go="mappa"><span class="ant" aria-hidden="true"><img src="immagini/sito/anteprime/mappa.jpg" alt="" loading="lazy"></span><span class="n">02</span><span class="giu"><span class="t">Mappa</span><span class="d">Esplora la mappa interattiva.<br>Scopri l’evoluzione del quartiere.<br>Accendi i filtri e apri gli edifici.</span><span class="vai"><span class="vt">Esplora</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+        <a class="pan" href="#inventario" data-go="inventario"><span class="ant" aria-hidden="true"><img src="immagini/sito/anteprime/inventario.jpg" alt="" loading="lazy"></span><span class="n">03</span><span class="giu"><span class="t">Inventario</span><span class="d">Immergiti nella documentazione.<br>Naviga tra i documenti che costruiscono l’esperienza.</span><span class="vai"><span class="vt">Scopri</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+        <a class="pan" href="#forum" data-go="forum"><span class="ant" aria-hidden="true"><img src="immagini/sito/anteprime/forum.jpg" alt="" loading="lazy"></span><span class="n">04</span><span class="giu"><span class="t">Forum</span><span class="d">Lascia il tuo racconto.<br>Ogni testimonianza fa parte della costruzione dell’immaginario.</span><span class="vai"><span class="vt">Racconta</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>
+        <div class="anteprime" aria-hidden="true"><img data-k="game" src="immagini/sito/anteprime/game.jpg" alt="" loading="lazy"><img data-k="mappa" src="immagini/sito/anteprime/mappa.jpg" alt="" loading="lazy"><img data-k="inventario" src="immagini/sito/anteprime/inventario.jpg" alt="" loading="lazy"><img data-k="forum" src="immagini/sito/anteprime/forum.jpg" alt="" loading="lazy"></div>
+      </nav>
+      <footer class="foot" aria-label="Crediti">
+        <span>Abitare il vuoto · Laboratorio di Sintesi Finale – Politecnico di Milano</span>
+        <span>Mappa © OpenStreetMap contributors</span>
+      </footer>
+    </section>
+  </div>
+</div>
+
+<!-- SEZIONI: si aprono dai pannelli o dal menu; la mappa usa la stessa mappa del racconto (.stage) -->
+<section class="vista" id="mappa" aria-label="Mappa">
+</section>
+
+<section class="vista" id="inventario" aria-label="Inventario">
+  <div class="pinbox"><iframe src="inventario.html?embed=1" title="Inventario: i documenti dei cinque luoghi"></iframe></div>
+</section>
+
+<section class="vista" id="forum" aria-label="Forum">
+  <iframe id="forumframe" src="forum.html?embed=1&amp;auto=1#forum" title="Forum" loading="lazy"></iframe>
+</section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const map=$('#mapframe');
+const send=m=>{try{map.contentWindow.postMessage(m,'*')}catch(e){}};
+const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=(a,b,v)=>{const x=clamp01((v-a)/(b-a));return x*x*(3-2*x)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+
+/* sezione aperta (mappa, inventario, forum) o null mentre si è nel racconto */
+let vista=null;
+
+/* racconto: la scheda al centro dello schermo porta la mappa al suo anno e luogo */
+let ready=false,pendingScene=null,curStep=null;
+const steps=$$('.step'),dots=$$('.prog i');
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting&&!vista&&curStep!==e.target){curStep=e.target;dots.forEach((d,i)=>d.classList.toggle('on',steps[i]===e.target))}   // la mappa la muove scrubMap(), qui solo i pallini
+}),{rootMargin:'-45% 0px -45% 0px'});
+steps.forEach(s=>io.observe(s));
+const modo=()=>send({cmd:'mode',mode:vista==='mappa'?'explore':'hero'});
+addEventListener('message',e=>{if(e.data&&e.data.mappa==='pronta'){ready=true;inVolo=false;prossimo=null;modo();if(pendingScene){send(pendingScene);pendingScene=null}lastTra='';onScroll()}});
+
+setTimeout(()=>{if(!ready)send({cmd:'pronta?'})},0);addEventListener('load',()=>{if(!ready)send({cmd:'pronta?'})});   /* se la mappa era già pronta prima di questo script, il suo avviso è andato perso: si richiede */
+
+/* forum: sul telefono l'iframe prende l'altezza del suo contenuto e scorre la sezione */
+const forum=$('#forumframe');
+const tall=matchMedia('(max-width:820px)');
+addEventListener('message',e=>{const h=e.data&&e.data.altezza;if(h&&e.source===forum.contentWindow)forum.style.height=tall.matches?Math.ceil(h)+'px':''});
+/* rotella girata dalle pagine incorporate: nelle sezioni scorre la sezione, nel racconto la pagina */
+addEventListener('message',e=>{const w=e.data&&e.data.rotella;if(typeof w!=='number')return;
+  if(vista){const v=$('#'+vista);if(v)v.scrollBy(0,w);return}
+  if(window.__scatto){__scatto(w);return}if(window.__lenis)__lenis.scrollTo(__lenis.targetScroll+w,{lerp:.14});else scrollBy(0,w)});
+
+/* ===== SCORRIMENTO del racconto: tutto segue la posizione della pagina =====
+   schede    piene vicino al centro dello schermo, svaniscono verso i bordi (senza GSAP)
+   pannelli  salgono da sotto uno dopo l'altro: il primo con la pagina, gli altri più in ritardo; arrivati coprono lo schermo */
+const scelta=$('.scelta'),pans=$$('.pan'),fermoEl=$('.step.ultimo .fermo');let bubbleK=1;
+const RIT=[0,.16,.32,.48];   // ritardo di ogni pannello, in frazioni di schermo
+const antImg=$$('.anteprime img');
+const attiva=k=>{pans.forEach(p=>p.classList.toggle('attiva',p.dataset.go===k));antImg.forEach(i=>i.classList.toggle('on',i.dataset.k===k))};
+const pannelliEl=$('.pannelli');let armabile=false;
+/* hover controllato: la colonna si apre solo se il mouse ci resta un attimo; uscendo dalle colonne si richiudono con un piccolo ritardo (niente sfarfallio) */
+let suT=null,esceT=null;
+const largo=matchMedia('(hover:hover) and (min-width:821px)');
+const su=(p,lento)=>{clearTimeout(suT);if(window.__animaColonne)pans.forEach(x=>{if(!x.style.flexGrow)x.style.flexGrow=getComputedStyle(x).flexGrow});   /* larghezza di partenza fissata prima di cambiare classe: altrimenti il CSS la porta subito a quella finale e l'animazione salta */
+  pans.forEach(x=>x.classList.toggle('su',x===p));pannelliEl.classList.toggle('aperta',!!p);if(window.__animaColonne)__animaColonne(p,lento)};
+const intento=p=>{clearTimeout(esceT);clearTimeout(suT);if(p.classList.contains('su'))return;suT=setTimeout(()=>su(p),pans.some(x=>x.classList.contains('su'))?0:40)};   /* niente attesa passando da una colonna all'altra */
+pans.forEach(p=>p.addEventListener('pointerenter',()=>{if(pannelliEl.classList.contains('armati'))intento(p)}));
+pannelliEl.addEventListener('pointerleave',()=>{clearTimeout(suT);esceT=setTimeout(()=>su(null),260)});   // armabile: i pannelli sono arrivati; .armati: dopo il primo movimento vero del mouse
+pans.forEach(p=>{p.addEventListener('pointerenter',()=>{if(pannelliEl.classList.contains('armati'))attiva(p.dataset.go)});p.addEventListener('focus',()=>{attiva(p.dataset.go);if(largo.matches&&p.matches(':focus-visible'))su(p)})});
+pannelliEl.addEventListener('focusout',e=>{if(!pannelliEl.contains(e.relatedTarget)&&!pannelliEl.matches(':hover'))su(null)});
+/* anteprime decodificate prima che le colonne arrivino: il primo hover non aspetta l'immagine */
+let decodificate=false;const decodifica=()=>{if(decodificate)return;decodificate=true;$$('.pan .ant img,.anteprime img').forEach(i=>{i.loading='eager';if(i.decode)i.decode().catch(()=>{})})};
+/* arrivo sulle colonne: si armano subito e si apre quella sotto il cursore (posizione dell'ultimo movimento del mouse) */
+let cursore=null;addEventListener('pointermove',e=>{if(e.pointerType==='mouse')cursore=[e.clientX,e.clientY]},{passive:true,capture:true});
+function arrivoColonne(){if(vista||!largo.matches)return;pannelliEl.classList.add('armati');if(!cursore)return;
+  const el=document.elementFromPoint(cursore[0],cursore[1]),p=el&&el.closest&&el.closest('.pan');if(p){attiva(p.dataset.go);
+    pannelliEl.classList.add('lento');clearTimeout(arrivoColonne.t);arrivoColonne.t=setTimeout(()=>pannelliEl.classList.remove('lento'),1900);su(p,true)}}   /* apertura d'arrivo: lenta e morbida */
+addEventListener('pointermove',e=>{if(!armabile||vista||pannelliEl.classList.contains('armati')||!(e.movementX||e.movementY))return;   // i movimenti finti (scorrimento) hanno spostamento zero
+  pannelliEl.classList.add('armati');const p=e.target.closest&&e.target.closest('.pan');if(p){attiva(p.dataset.go);intento(p)}});
+attiva('game');   // come nel Figma: all'arrivo è acceso il primo
+$('.anteprime').addEventListener('click',()=>{const p=$('.pan.attiva');if(p)p.click()});   // cliccando l'anteprima si apre la sua sezione
+function scrollFx(vh){
+  if(!window.__gsapCards)steps.forEach((st,i)=>{const c=st.querySelector('.card,.apertura');if(!c)return;const r=c.getBoundingClientRect(),d=(r.top+r.height/2-vh/2)/(vh*.6);
+    const o=i===0&&d>0?1:1-smooth(.45,1,Math.abs(d));c.style.setProperty('--o',o.toFixed(3));
+    c.style.setProperty('--y',reduce.matches||(i===0&&d>0)?'0px':(d*-28).toFixed(1)+'px')});
+  const t=Math.max(0,scelta.getBoundingClientRect().top);
+  {const ms=$('.msito');if(ms){const o=clamp01((t-vh*.04)/(vh*.6));ms.style.opacity=o.toFixed(3);ms.style.visibility=o<.01?'hidden':'';if(o<.3&&ms.classList.contains('aperto'))$('.ms-btn').click()}}   /* il menu svanisce mentre salgono le colonne */
+  const v2=document.documentElement.classList.contains('v2');   // v2: i rettangoli salgono insieme, con l'anteprima
+  pans.forEach((p,i)=>p.style.setProperty('--py',reduce.matches||v2?'0px':(t*RIT[i]).toFixed(1)+'px'));
+  bubbleK=1-clamp01((vh-t)/(vh*.3));   // i fumetti se ne vanno prima che arrivino i pannelli
+  if(fermoEl){const oF=reduce.matches?(t>vh*.5?1:0):clamp01((t-vh*.25)/(vh*.75));   /* box finale: comincia a sparire appena salgono le colonne */
+    fermoEl.style.opacity=oF.toFixed(3);fermoEl.style.transform=reduce.matches?'':'translateY('+(-(1-oF)*40).toFixed(1)+'px)';fermoEl.style.visibility=oF<.01?'hidden':''}
+  if(t<vh*1.5)decodifica();document.body.classList.toggle('coperta',t<=.5&&!vista);
+  if(t>vh*.3){armabile=false;if(pannelliEl.classList.contains('armati')){pannelliEl.classList.remove('armati');su(null)}}else if(t<=vh*.16){if(!armabile)arrivoColonne();armabile=true}   /* l'apertura parte quando le colonne sono quasi arrivate: i due movimenti si fondono */
+  const z=vh*.15,ag=t<z?t*(1-t/z):0;pannelliEl.style.top=(-ag).toFixed(1)+'px';   // ultimi passi: il bordo alto raggiunge lo schermo prima della pagina, niente striscia di mappa   // pannelli arrivati: l'hover si arma al primo movimento del mouse
+  return t;
+}
+/* mappa del racconto: tra una scheda e la successiva anno, luogo e zoom cambiano insieme allo scorrimento */
+let lastTra='';
+const sceneOf=st=>{const s={year:+st.dataset.year||2026,place:st.dataset.place||'',zoom:+st.dataset.zoom||1},b=st.dataset.anchor&&$('.bubbles .card[data-anchor="'+st.dataset.anchor+'"]');
+  if(b){s.zona=zonaDi(b);if(innerWidth>820){s.lato=b.dataset.lato||'dx';s.gap=gapFum();s.w=b.offsetWidth||Math.min(500,innerWidth-32)}}   /* luogo e fumetto come coppia: la mappa li mette insieme al centro */
+  return s};   /* tutti i luoghi dallo stesso lato: la mappa non va avanti e indietro */
+const gapFum=()=>Math.max(56,innerWidth*.04);   /* distanza tra l'ingombro degli edifici e il fumetto */
+const zonaDi=b=>(b.dataset.zona||b.dataset.anchor).split(/\s+/);   /* data-zona: gli edifici o le zone che il fumetto racconta (di solito solo il luogo) */
+let dirS=1,yS=0;
+function scrubMap(vh){
+  if(!ready||vista)return;
+  {const yy=window.__lenis?__lenis.animatedScroll:scrollY;if(Math.abs(yy-yS)>.5){dirS=yy>yS?1:-1;yS=yy}}   /* verso dello scorrimento */
+  const c=steps.map(st=>{const r=(st.querySelector('.card,.apertura')||st).getBoundingClientRect();return r.top+r.height/2});
+  const mid=vh/2;let i=0;while(i<steps.length-1&&c[i+1]<=mid)i++;
+  let k=0;if(i<steps.length-1&&c[i]<mid)k=Math.min(1,(mid-c[i])/Math.max(1,c[i+1]-c[i]));
+  storyPos=i+k;placeBubbles();
+  const j=Math.min(steps.length-1,i+1),ke=i===0?scrollY<=8?0:(x=>x*(1.5-.5*x*x))(clamp01(k/.9)):smooth(.1,.9,k),F=x=>1-(1-x)*(1-x),ky=i===0?ke:dirS>0?F(clamp01(k/.25)):1-F(clamp01((1-k)/.25))   /* l'anno arriva al 25% del passaggio: torri e piazza crescono subito, mentre il box entra */,key=i+'|'+ke.toFixed(4)+'|'+ky.toFixed(4);if(key===lastTra)return;lastTra=key;   /* ky: l'anno arriva prima dell'inquadratura, gli edifici non restano indietro rispetto allo scorrimento */   /* inquadratura uguale (mappa ferma mentre si legge): la mappa non si ridisegna */
+  /* i===0: dall'apertura la mappa parte subito con la pagina, senza il tratto fermo che sembrava un ritardo */
+  passo({cmd:'tra',from:sceneOf(steps[i]),to:sceneOf(steps[j]),k:ke,ky,track:ANCHORS,zone:ZONE,anni:ANNI});   /* la mappa frena e si ferma sul luogo mentre si legge il fumetto, poi riparte dolcemente: mai un'inversione di colpo */
+}
+/* ===== FUMETTI: ognuno è ancorato a un luogo della mappa; la mappa manda la posizione a schermo dei luoghi a ogni passo
+   ({bolle:{id:[x,y]}}), il fumetto ci si appoggia con la punta e si sposta con la mappa ===== */
+const bubbleEls=$$('.bubbles .card'),ANCHORS=bubbleEls.map(b=>b.dataset.anchor);
+const ZONE=Object.fromEntries(bubbleEls.map(b=>[b.dataset.anchor,zonaDi(b)]));
+const ANNI=Object.fromEntries(steps.filter(s=>s.dataset.anchor).map(s=>[s.dataset.anchor,+s.dataset.year]));   /* anno della scheda: il fumetto si appoggia al luogo com'è in quell'anno */
+let storyPos=0,BP={};
+/* la mappa riceve sempre e solo l'ultima posizione: se è ancora occupata, i passi intermedi si saltano invece di accumularsi (prima si fermava e poi recuperava di colpo) */
+let inVolo=false,prossimo=null;
+function passo(m){
+  let f=null;try{f=map.contentWindow.__tra}catch(e){}   /* sito online: chiamata diretta, mappa e pagina nello stesso fotogramma; file aperto dal computer: messaggi */
+  if(f){BP=f(m);placeBubbles();return}
+  if(inVolo){prossimo=m;return}inVolo=true;send(m)}
+function placeBubbles(){
+  const vw=innerWidth,top=12;
+  bubbleEls.forEach(b=>{const j=+b.dataset.i,p=BP[b.dataset.anchor];
+    let o=vista||!ready||!p?0:(1-smooth(.24,.44,Math.abs(storyPos-j)))*bubbleK;   // un fumetto alla volta: il successivo arriva appena il precedente se ne va
+    b.style.opacity=o.toFixed(3);b.style.visibility=o>.01?'visible':'hidden';
+    if(!p)return;
+    const w=b.offsetWidth,h=b.offsetHeight,vh=innerHeight;let x,y,dx=0,dy=0;
+    if(vw>820){   /* accanto all'edificio: dal lato con più spazio, a una certa distanza, così l'edificio resta scoperto */
+      const gap=gapFum();let lato=b.dataset.lato||(p[0]>vw/2?'sx':'dx');const fisso=!!b.dataset.lato;
+      const L=p.length>2?p[2]:p[0],R=p.length>2?p[4]:p[0],cy=p.length>2?(p[3]+p[5])/2:p[1];   /* accanto all'ingombro degli edifici, a metà della loro altezza */
+      x=lato==='sx'?L-gap-w:R+gap;
+      if(!fisso&&(x<16||x+w>vw-16)){lato=lato==='sx'?'dx':'sx';x=lato==='sx'?L-gap-w:R+gap}   /* col lato fisso il fumetto non cambia mai lato */
+      x=Math.max(16,Math.min(vw-16-w,x));y=Math.max(top+8,Math.min(vh-h-16,cy-h/2));
+      b.classList.remove('flip');b.classList.toggle('lato-sx',lato==='sx');b.classList.toggle('lato-dx',lato==='dx');
+      b.style.setProperty('--tail-y',Math.max(30,Math.min(h-30,cy-y))+'px');dx=(lato==='sx'?-1:1)*(1-o)*16}
+    else{   /* telefono: sopra o sotto il luogo, come prima */
+      x=p[0]-w/2;y=p[1]-h-30;const flip=y<top;if(flip)y=p[1]+30;else y=Math.max(76,y);   /* mai sotto il tasto Menu */
+      
+      b.classList.remove('lato-sx','lato-dx');b.classList.toggle('flip',flip);x=Math.max(16,Math.min(vw-16-w,x));
+      b.style.setProperty('--tail',Math.max(30,Math.min(w-30,p[0]-x))+'px');dy=(flip?-1:1)*(1-o)*16}
+    b.style.transform=`translate3d(${(x+dx).toFixed(1)}px,${(y+dy).toFixed(1)}px,0) scale(${(.94+.06*o).toFixed(3)})`;
+    if(o>.6&&!b._on){b._on=1;if(b._tl)b._tl.play()}else if(o<.25&&b._on){b._on=0;if(b._tl)b._tl.reverse()}});
+}
+addEventListener('message',e=>{const p=e.data&&e.data.bolle;if(p&&e.source===map.contentWindow){BP=p;placeBubbles();inVolo=false;if(prossimo){const m=prossimo;prossimo=null;passo(m)}}});
+function onScroll(){
+  if(vista)return;
+  const vh=innerHeight,t=scrollFx(vh);
+  scrubMap(vh);
+  document.body.classList.toggle('in-story',t>vh*.5);   // pallini del racconto finché non arrivano i pannelli
+}
+let tick=false;addEventListener('scroll',()=>{if(window.__lenis||tick)return;tick=true;requestAnimationFrame(()=>{tick=false;onScroll()})},{passive:true});   /* con Lenis lo scorrimento lo aggiorna Lenis (vedi sotto), nello stesso fotogramma delle schede */
+
+/* ===== SEZIONI: si aprono dai pannelli o dal menu, con una dissolvenza; il nome del sito, la voce della sezione aperta o Esc riportano alle quattro colonne ===== */
+const veil=$('.veil'),root=document.documentElement;
+function cambia(fn){if(reduce.matches){fn();return}
+  if(window.gsap){gsap.killTweensOf(veil);veil.style.transition='none';   /* GSAP: velo morbido, il cambio avviene a velo pieno */
+    gsap.timeline().to(veil,{opacity:1,duration:.7,ease:'power2.inOut'}).add(fn).to(veil,{opacity:0,duration:1,ease:'power2.inOut'},'+=.22');return}   /* a velo pieno una pausa: la nuova pagina si prepara prima di comparire */
+  veil.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>veil.classList.remove('on'),80)},430)}
+function apri(k){
+  if(k===vista)return;
+  try{history.replaceState(null,'','#'+k)}catch(e){}
+  cambia(()=>{
+    vista=k;document.body.dataset.vista=k;root.classList.add('ferma');if(window.__lenis)__lenis.stop();
+    if(k!=='mappa'){if(flt)setFlt(null);closeInfo()}
+    modo();bubbleEls.forEach(b=>{b.style.visibility='hidden'});
+    $('.nav .tit').textContent={mappa:'Mappa',inventario:'Inventario',forum:'Forum'}[k]||'';   // solo il nome della sezione
+    const v=$('#'+k);v.scrollTop=0;
+    if(window.gsap&&k!=='mappa')gsap.fromTo(v,{y:28},{y:0,duration:1.3,ease:'power3.out',delay:.2,clearProps:'transform'})});   /* la sezione sale appena mentre il velo si apre */
+}
+function colonne(){
+  if(!vista)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  cambia(()=>{
+    const v=vista;vista=null;pannelliEl.classList.remove('armati');su(null);
+    if(window.gsap&&!reduce.matches)gsap.fromTo(pans,{y:56,opacity:0},{y:0,opacity:1,duration:1.3,ease:'power3.out',stagger:.08,delay:.25,clearProps:'transform,opacity'});   /* le colonne rientrano dal basso */
+    else{pannelliEl.classList.remove('entra');void pannelliEl.offsetWidth;pannelliEl.classList.add('entra');setTimeout(()=>pannelliEl.classList.remove('entra'),1400)}
+    delete document.body.dataset.vista;root.classList.remove('ferma');if(flt)setFlt(null);closeInfo();
+    const fondo=document.documentElement.scrollHeight-innerHeight;   // i pannelli sono in fondo alla pagina
+    if(window.__lenis){__lenis.start();__lenis.scrollTo(fondo,{immediate:true,force:true})}else scrollTo(0,fondo);
+    modo();lastTra='';onScroll();
+    const p=$('.pan[data-go="'+v+'"]');if(p)p.focus({preventScroll:true})});   // da tastiera si riparte dalla colonna appena lasciata
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&vista)colonne()});
+/* verso il gioco (Inizia l'esperienza, colonna Game, menu): lo schermo sfuma al nero con calma, poi si apre il gioco che riparte dal nero */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="game.html"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  e.preventDefault();const vai=()=>{location.href=a.getAttribute('href')};veil.classList.add('via-gioco');if(window.__lenis)__lenis.stop();
+  if(reduce.matches){veil.style.opacity=1;vai();return}
+  if(window.gsap){gsap.killTweensOf(veil);veil.style.transition='none';gsap.to(veil,{opacity:1,duration:.9,ease:'power2.inOut',onComplete:()=>setTimeout(vai,120)})}
+  else{veil.style.transition='opacity .9s ease';veil.style.opacity=1;setTimeout(vai,1000)}});
+addEventListener('pageshow',e=>{if(e.persisted){veil.classList.remove('via-gioco');veil.style.opacity=0;if(window.__lenis)__lenis.start()}});   /* tornando indietro dal gioco la pagina non resta nera */   // Esc: torna alle colonne
+$$('.nav [data-nav],.pan[data-go]').forEach(a=>a.addEventListener('click',e=>{const k=a.dataset.nav||a.dataset.go;
+  if(k==='game')return;   // il gioco è un'altra pagina
+  e.preventDefault();if(k==='colonne'||k===vista)colonne();else apri(k)}));   // la voce della sezione aperta riporta alle colonne
+/* MENU in alto a destra: apre e chiude la tendina; una voce apre la sezione (Game: la pagina del gioco) */
+{const ms=$('.msito'),mb=$('.ms-btn');
+  const tendina=on=>{ms.classList.toggle('aperto',on);mb.setAttribute('aria-expanded',on);if(on)$$('.ms-lista a').forEach(a=>{if(a.dataset.k===vista)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
+  mb.addEventListener('click',()=>tendina(!ms.classList.contains('aperto')));
+  $$('.ms-lista a').forEach(a=>a.addEventListener('click',e=>{const k=a.dataset.k;tendina(false);if(k==='game')return;e.preventDefault();if(k!==vista)apri(k)}));
+  addEventListener('pointerdown',e=>{if(ms.classList.contains('aperto')&&!ms.contains(e.target))tendina(false)},true);
+  addEventListener('wheel',()=>{if(ms.classList.contains('aperto'))tendina(false)},{capture:true,passive:true});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&ms.classList.contains('aperto')){e.stopImmediatePropagation();tendina(false);mb.focus()}},true);}
+/* "Scorri la storia" resta in basso per tutto il racconto; all'ultimo box lascia il posto a "Scorri per il menu" */
+{const sc=$('.ap-scorri'),ult=$('.step.ultimo');const tocca=()=>{if(sc&&ult)sc.classList.toggle('via',ult.getBoundingClientRect().top<innerHeight*.6)};
+  addEventListener('scroll',tocca,{passive:true});addEventListener('resize',tocca);tocca();}
+/* index.html?sezioni (tasto CONTINUA alla fine del gioco): si arriva direttamente alle quattro colonne */
+const daGioco=/[?&]sezioni\b/.test(location.search);if(daGioco)try{history.replaceState(null,'',location.pathname)}catch(e){}
+const alleColonne=()=>{const fondo=document.documentElement.scrollHeight-innerHeight;if(window.__lenis){__lenis.resize();__lenis.scrollTo(fondo,{immediate:true,force:true})}else scrollTo(0,fondo);onScroll()};
+let toccato=false;['wheel','touchmove','keydown'].forEach(n=>addEventListener(n,()=>{toccato=true},{passive:true,once:true}));
+addEventListener('load',()=>{if(daGioco){alleColonne();return}if(toccato||window.__scattato)return;   /* chi ha già cominciato a scorrere non viene riportato in cima */
+  scrollTo(0,0);if(window.__lenis)__lenis.scrollTo(0,{immediate:true,force:true})});   // ricaricando si riparte sempre dall'inizio
+const proporzioni=()=>{const nav=$('.nav').offsetHeight;pannelliEl.style.setProperty('--ar-sez',(innerWidth/Math.max(1,innerHeight-nav)).toFixed(4));pannelliEl.style.setProperty('--ar-gioco',(innerWidth/innerHeight).toFixed(4))};proporzioni();
+addEventListener('resize',()=>{lastTra='';onScroll();proporzioni()});
+/* pannelli quasi arrivati: se ci si ferma scendendo a pochi passi dalla fine, la pagina completa l'arrivo (niente striscia di mappa in alto) */
+let ultimoY=scrollY,giu=true,fermo=null;
+addEventListener('scroll',()=>{giu=scrollY>=ultimoY;ultimoY=scrollY;clearTimeout(fermo);fermo=setTimeout(()=>{if(vista||!giu)return;
+  const t=scelta.getBoundingClientRect().top;if(t>0&&t<innerHeight*.35){const fine=document.documentElement.scrollHeight-innerHeight;
+    if(window.__lenis)__lenis.scrollTo(fine,{duration:.6,easing:x=>1-Math.pow(1-x,3)});else scrollTo({top:fine,behavior:reduce.matches?'auto':'smooth'})}},160)},{passive:true});
+
+/* filtri: uno alla volta; ricliccando si spegne */
+let flt=null;
+const setFlt=k=>{flt=k;$$('.flt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));send({cmd:'filtro',k})};
+$$('.flt').forEach(b=>b.onclick=()=>setFlt(flt===b.dataset.k?null:b.dataset.k));
+/* scheda informativa: la manda la mappa quando si clicca un edificio colorato */
+const infoEl=$('#info'),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FNOME={privatizzazioni:['Privatizzazione','var(--red)'],resistenza:['Spazio di resistenza','var(--lime)']};
+function closeInfo(){infoEl.classList.remove('on');send({cmd:'chiudi'})}
+addEventListener('message',e=>{if(!e.data||!('info' in e.data)||e.source!==map.contentWindow)return;const d=e.data.info;
+  if(!d){infoEl.classList.remove('on');return}
+  const f=FNOME[d.filtro],rows=Object.entries(Object.assign(d.proprieta?{Proprietà:d.proprieta}:{},d.dati)).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  infoEl.innerHTML=`<button class="x" type="button" aria-label="Chiudi"><img src="immagini/gioco/interfaccia/cmd-x-rosso.svg" alt=""></button><h3>${esc(d.nome)}</h3>
+    ${f?`<span class="tag" style="--c:${f[1]};${d.filtro==='privatizzazioni'?'color:#fff':''}">${f[0]}</span>`:''}
+    ${d.prezzo?`<div class="price"><b>${String(d.prezzo).replace(/\B(?=(\d{3})+(?!\d))/g,'.')} €</b><small>al m² · ${esc(d.zona)} · ${d.anno}</small><em>${d.var2004>0?'+':''}${d.var2004}% rispetto al 2004</em></div>`:''}
+    ${rows?`<dl>${rows}</dl>`:''}${d.desc?`<p>${esc(d.desc)}</p>`:''}`;
+  infoEl.querySelector('.x').onclick=closeInfo;infoEl.classList.add('on')});
+onScroll();
+</script>
+<script src="librerie/gsap.min.js"></script>
+<script src="librerie/ScrollTrigger.min.js"></script>
+<script src="librerie/SplitText.min.js"></script>
+<script src="librerie/lenis.min.js"></script>
+<script>
+/* ===== MOVIMENTO: Lenis (scorrimento morbido) + GSAP ScrollTrigger e SplitText (animazioni legate allo scorrimento) =====
+   Con "riduci movimento" attivo nel sistema non parte niente di questo: resta lo scorrimento normale e le schede in dissolvenza semplice. */
+(()=>{
+  if(!window.gsap||!window.ScrollTrigger||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  gsap.registerPlugin(ScrollTrigger,SplitText);
+  const ease='expo.out';
+
+  /* scorrimento morbido: Lenis guida la pagina, GSAP ne usa il tempo, ScrollTrigger si aggiorna a ogni passo */
+  if(window.Lenis){
+    const lenis=new Lenis({lerp:.14,smoothWheel:true,wheelMultiplier:1});
+    lenis.on('scroll',()=>{ScrollTrigger.update();onScroll()});   /* un solo ciclo (ticker di GSAP): schede, mappa, fumetti e colonne si aggiornano nello stesso fotogramma */
+    gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(300,33);   /* se la mappa occupa il computer mentre si prepara, le animazioni riprendono da dove erano invece di saltare */
+    window.__lenis=lenis;
+  }
+
+  /* schede del racconto: entrano dal basso e escono in alto seguendo lo scorrimento (scrub) */
+  window.__gsapCards=true;
+  /* colonne del menu (versione 1): una sola timeline per volta, la larghezza (flex-grow) è l'unica cosa che ricalcola l'impaginazione;
+     numero e titolo delle colonne strette si rimpiccioliscono con una trasformazione */
+  if(!document.documentElement.classList.contains('v2')){
+    document.documentElement.classList.add('gsm');
+    const pans=gsap.utils.toArray('.pan'),largo=matchMedia('(hover:hover) and (min-width:821px)'),E='power2.out',DU=.95;   /* parte subito (niente ritardo percepito) e frena dolcemente */   /* passaggio tra le colonne lento e morbido, senza la partenza di colpo */   /* parte subito e frena: il passaggio del mouse risponde senza attesa */
+    window.__animaColonne=(p,lento)=>{const D=lento?1.6:DU,EE=lento?'power2.inOut':E;
+      if(!largo.matches){gsap.set(pans,{clearProps:'flexGrow'});return}
+      const u=Math.min(innerWidth/1920,(innerHeight-48)/1092);
+      pans.forEach(x=>{const aperta=x===p,stretta=!!p&&!aperta;
+        gsap.to(x,{flexGrow:aperta?5:1,duration:D,ease:EE,overwrite:'auto'});
+        gsap.to(x.querySelector('.n'),{x:stretta?-13*u:0,scale:stretta?.62:1,duration:D,ease:EE,overwrite:'auto'});
+        gsap.to(x.querySelector('.t'),{x:stretta?-13*u:0,y:stretta?-54*u*.38:0,scale:stretta?.62:1,duration:D,ease:EE,overwrite:'auto'})})};
+  }
+  gsap.utils.toArray('.step').forEach((st,i)=>{
+    const c=st.querySelector('.card,.apertura');if(!c)return;c.style.removeProperty('--o');c.style.removeProperty('--y');
+    if(st.classList.contains('ultimo')){gsap.fromTo([c,st.querySelector('.scorri-menu')],{autoAlpha:0,y:80},{autoAlpha:1,y:0,ease:'power2.out',stagger:.15,scrollTrigger:{trigger:st,start:'top bottom',end:'top top',scrub:true}});return}   /* chiusura: entra e si ferma al centro */
+    if(i===0){   // apertura: è già lì, esce soltanto
+      gsap.to(c,{autoAlpha:0,y:-70,scale:.97,ease:'none',scrollTrigger:{trigger:st,start:'top top',end:'bottom 20%',scrub:true}});
+      return}
+    gsap.timeline({scrollTrigger:{trigger:c,start:'top bottom',end:'bottom top',scrub:true}})
+      .fromTo(c,{autoAlpha:0,y:110,scale:.96},{autoAlpha:1,y:0,scale:1,ease:'power2.out',duration:.38})
+      .to(c,{duration:.24})
+      .to(c,{autoAlpha:0,y:-110,scale:.97,ease:'power2.in',duration:.38});
+  });
+
+  document.fonts.ready.then(()=>{
+    /* titolo d'apertura: lettere che salgono dietro una maschera, una dopo l'altra */
+    const h1=document.querySelector('.ap-titolo>span');   /* apertura: il riquadro lime si apre, le lettere salgono, poi arriva il box bianco e la scritta per scorrere */
+    /* l'intro parte quando la mappa è pronta (al massimo dopo 2,5 s): mentre si carica il computer è occupato e le animazioni scattavano.
+       Tutto entra con lo stesso movimento (sale e si accende), lento, uno dopo l'altro */
+    const t0=performance.now();
+    const parti=()=>{if(!ready&&performance.now()-t0<2500){setTimeout(parti,60);return}
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const E2='power3.out',tl=gsap.timeline(),basso=['.ap-scorri','.prog','.msito'];window.__introT0=performance.now();
+        gsap.set([...basso,'.ap-cta-intro'],{transition:'none'});   /* le transizioni CSS (hover del comando) bloccavano il movimento e poi lo facevano saltare */   /* le transizioni CSS di questi elementi ritardavano l'animazione */
+        if(h1){const sp=SplitText.create(h1,{type:'lines,chars',mask:'lines',linesClass:'split-line'});
+          tl.from('.ap-titolo',{autoAlpha:0,y:50,duration:1.5,ease:E2},0)
+            .from(sp.chars,{yPercent:110,duration:1.4,ease:E2,stagger:.05},.3)}
+        tl.from('.ap-frase',{autoAlpha:0,y:50,duration:1.4,ease:E2},.95)
+          .from('.ap-cta-intro',{autoAlpha:0,y:50,duration:1.4,ease:E2,clearProps:'opacity,visibility,transform,transition'},1.3)   /* stesso movimento dei due box, subito dopo */
+          .from(basso,{autoAlpha:0,y:24,duration:1.2,ease:E2,stagger:.12,clearProps:'opacity,visibility,transform,transition'},1.75);
+        document.documentElement.classList.remove('intro-attesa')}))};   /* da qui le animazioni tengono nascosti gli elementi */
+    parti();
+
+    /* titoli delle schede: le parole salgono quando la scheda arriva; i paragrafi si accendono parola per parola */
+    gsap.utils.toArray('.bubbles .card').forEach(c=>{   // fumetti: quando compare, l'anno scatta, il titolo sale e il testo si accende parola per parola
+      const h=c.querySelector('h2'),p=c.querySelector('p'),y=c.querySelector('.year'),tl=gsap.timeline({paused:true});
+      if(y)tl.from(y,{scale:.6,autoAlpha:0,duration:.45,ease:'back.out(2)'},0);
+      if(h){const s=SplitText.create(h,{type:'lines,words',mask:'lines',linesClass:'split-line'});tl.from(s.words,{yPercent:105,duration:.7,ease,stagger:.04},.05)}
+      if(p){const s=SplitText.create(p,{type:'words',wordsClass:'split-word'});tl.fromTo(s.words,{opacity:.14},{opacity:1,duration:.25,ease:'none',stagger:.012},.15)}
+      c._tl=tl;if(c._on)tl.play();
+    });
+
+    ScrollTrigger.refresh();
+  });
+})();
+</script>
+<script>
+/* ===== SCORRIMENTO A SCATTI nel racconto: ogni gesto (rotella, trackpad, frecce, swipe) porta alla scheda successiva o precedente;
+   la pagina non si ferma mai a metà tra un box e l'altro. Dopo un passo serve una piccola pausa (fine dell'inerzia del trackpad) prima del prossimo. ===== */
+(()=>{
+  const stepsS=[...document.querySelectorAll('.story .step')],root=document.documentElement;
+  const fondo=()=>root.scrollHeight-innerHeight,pos=()=>window.__lenis?__lenis.targetScroll:scrollY;
+  /* dove si ferma ogni scheda: col suo box al centro dello schermo (la prima in cima, i pannelli in fondo) */
+  const mete=()=>stepsS.map((st,i)=>{if(i===0)return 0;if(i===stepsS.length-1)return fondo();
+    if(st.querySelector('.fermo'))return Math.min(fondo(),st.getBoundingClientRect().top+scrollY);   /* box finale fermo (sticky): è al centro appena la sua sezione arriva in cima */
+    const el=st.querySelector('.card,.apertura')||st,r=el.getBoundingClientRect();return Math.max(0,Math.min(fondo(),r.top+scrollY+r.height/2-innerHeight/2))});
+  let corre=false,serveGap=false,ultimo=0,prec=0,giro=0;
+  const fatto=()=>{corre=false;serveGap=true};
+  const vai=dir=>{const M=mete(),y=pos();let j=-1;
+    if(dir>0)j=M.findIndex(m=>m>y+4);else for(let k=M.length-1;k>=0;k--)if(M[k]<y-4){j=k;break}
+    if(j<0)return;corre=true;window.__scattato=true;const g=++giro;const dur=Math.min(2.4,1.6+Math.abs(M[j]-y)/innerHeight*.4);   /* passaggio lento e morbido */
+    setTimeout(()=>{if(corre&&g===giro)fatto()},dur*1000+300);   /* sicura: se un altro scorrimento interrompe lo scatto, la pagina non resta bloccata */
+    if(window.__lenis)__lenis.scrollTo(M[j],{duration:dur,easing:x=>-(Math.cos(Math.PI*x)-1)/2,lock:true,force:true,onComplete:()=>{if(g===giro)fatto()}});
+    else{scrollTo({top:M[j],behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTimeout(fatto,dur*1000)}};
+  const attivo=()=>!document.body.dataset.vista;
+  /* un impulso: parte solo se non sta già scorrendo e se l'inerzia del gesto precedente è finita */
+  /* inerzia del trackpad: i colpi calano piano piano; un colpo che cresce di botto è un gesto nuovo */
+  const impulso=dy=>{const t=performance.now(),gap=t-ultimo,a=Math.abs(dy),nuovo=a>=prec+2&&a>=3;ultimo=t;prec=a;if(a<1||corre)return;if(serveGap){if(gap<110&&!nuovo)return;serveGap=false}vai(Math.sign(dy))};
+  window.__scatto=dy=>{if(attivo())impulso(dy)};
+  /* pallini cliccabili: portano alla loro scheda con lo stesso passaggio lento */
+  document.querySelectorAll('.prog button').forEach((b,j)=>b.addEventListener('click',()=>{if(!attivo())return;const M=mete();if(M[j]==null)return;
+    corre=true;window.__scattato=true;const g=++giro,y=pos(),dur=Math.min(2.6,1.6+Math.abs(M[j]-y)/innerHeight*.25);setTimeout(()=>{if(corre&&g===giro)fatto()},dur*1000+300);
+    if(window.__lenis)__lenis.scrollTo(M[j],{duration:dur,easing:x=>-(Math.cos(Math.PI*x)-1)/2,lock:true,force:true,onComplete:()=>{if(g===giro)fatto()}});else{scrollTo({top:M[j],behavior:'smooth'});setTimeout(fatto,dur*1000)}}));
+  addEventListener('wheel',e=>{if(!attivo()||e.ctrlKey||(e.target.closest&&e.target.closest('[data-lenis-prevent]')))return;
+    e.preventDefault();e.stopImmediatePropagation();impulso(e.deltaY+e.deltaX*0)},{capture:true,passive:false});
+  addEventListener('keydown',e=>{if(!attivo()||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    const d={ArrowDown:1,PageDown:1,' ':e.shiftKey?-1:1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();if(!corre)vai(d)});
+  let y0=null;
+  addEventListener('touchstart',e=>{y0=attivo()&&e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+  addEventListener('touchmove',e=>{if(y0!==null&&attivo()&&!(e.target.closest&&e.target.closest('[data-lenis-prevent]')))e.preventDefault()},{passive:false});
+  addEventListener('touchend',e=>{if(y0===null)return;const dy=y0-e.changedTouches[0].clientY;y0=null;if(Math.abs(dy)>40&&!corre)vai(Math.sign(dy))},{passive:true});
+})();
+</script>
+</body>
+</html>

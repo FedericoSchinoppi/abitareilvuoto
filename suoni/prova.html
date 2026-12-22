@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Console suoni · Abitare il vuoto</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- CONSOLE DEI SUONI DEL GAME. Ogni scelta arriva subito al gioco aperto nello stesso browser; «Salva nel progetto» la scrive in suoni/mixer.js, per tutti.
+     Suoni d'interfaccia: ricette.js. Registrazioni: registrazioni/. Elenchi, livelli di partenza e mescolatura: banco.js (lo stesso usato dal gioco). -->
+<style>
+@font-face{font-family:Neopixel;src:url(../font/neopixel-regular.otf)}
+:root{--lime:#DDFA0E;--blu:#0052FE;--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif;--b:1.5px solid #000}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#E5E5E5;color:#1E1E1E;font:500 16px/1.45 var(--sans)}
+button,select{font:700 15px/1 var(--mono);height:40px;padding:0 14px;border:var(--b);border-radius:6px;background:#fff;color:#000;cursor:pointer}
+button:hover,select:hover{box-shadow:2px 2px 0 #000}:focus-visible{outline:3px solid var(--blu);outline-offset:2px}button[aria-pressed=true],button[aria-selected=true]{background:var(--lime)}
+/* barra in alto */
+.testa{position:sticky;top:0;z-index:5;background:#000;color:#fff}.testa>div{max-width:1400px;margin:auto;padding:14px 24px;display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap}
+h1{font:400 34px/1 Neopixel,var(--mono);margin:0 auto 0 0}
+.gen{display:flex;align-items:center;gap:12px;font:700 15px/1 var(--mono)}.gen output{min-width:3ch;color:var(--lime);font-size:20px}
+.vu{width:150px;height:14px;background:#333;border-radius:2px;overflow:hidden;position:relative}.vu i{position:absolute;inset:0;background:var(--lime);transform-origin:left;transform:scaleX(0)}.vu.forte i{background:#FF4B2B}
+.testa button{background:#fff}.testa .pri{background:var(--lime)}.testa button:hover{box-shadow:none;background:#E5E5E5}.testa .pri:hover{background:#fff}.testa button:focus-visible,.testa input:focus-visible{outline-color:#fff}
+#stato{flex-basis:100%;max-width:none;font-size:15px;color:#D6D6D6;margin:0}
+/* sezioni */
+nav{max-width:1400px;margin:auto;padding:24px 24px 0;display:flex;gap:8px;flex-wrap:wrap}nav button{height:52px;text-align:left;line-height:1.25}nav small{display:block;font:500 13px/1.2 var(--sans)}
+main{max-width:1400px;margin:auto;padding:28px 24px 80px}h2{font:700 24px/1.2 var(--mono);text-transform:uppercase;margin:0 0 4px}p{margin:0;max-width:70ch}
+.cima{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.ascolto{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;background:#fff;border:var(--b);border-radius:6px;padding:12px 16px;margin-bottom:20px}.ascolto>button:first-child{min-width:190px}
+.ascolto .an{display:flex;align-items:center;gap:12px;flex:1;min-width:260px;font:700 15px/1 var(--mono)}.ascolto .an input{flex:1}.ascolto .an output{font-size:22px;min-width:4ch}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{height:34px;padding:0 10px;font-size:13px}
+/* canali */
+.banco{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:14px}
+.can{background:#fff;border:var(--b);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:12px}.can header{min-height:62px}.can b{display:flex;justify-content:space-between;gap:8px;font:700 16px/1.25 var(--mono)}.can small{font-size:14px;line-height:1.3;color:#4A4A4A;display:block;margin-top:2px}
+.led{flex:none;width:12px;height:12px;margin-top:4px;border:var(--b);border-radius:50%;background:#fff}.led.on{background:var(--lime)}
+.vers{display:grid;gap:6px}.vers button{height:36px;padding:0 10px;text-align:left;font-size:14px}.can select{width:100%;font-size:13px;padding:0 8px}.can .chips span{flex-basis:100%;font-size:14px;color:#4A4A4A}
+.anni{display:flex;align-items:center;gap:6px;font-size:14px}.anni select{padding:0 4px}
+.corsa{display:flex;gap:14px;align-items:flex-end;margin-top:auto}.corsa .val{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}.corsa output{font:700 34px/1 var(--mono)}.corsa output.no{font-size:17px}.corsa button{height:36px;padding:0 8px;font-size:13px;width:100%}
+.guida{position:relative;height:170px;width:44px;flex:none}.guida::before{content:"";position:absolute;inset:13px 0;background:repeating-linear-gradient(#9A9A9A 0 1.5px,transparent 1.5px calc((100% - 1.5px)/10)) left/9px 100% no-repeat,repeating-linear-gradient(#9A9A9A 0 1.5px,transparent 1.5px calc((100% - 1.5px)/10)) right/9px 100% no-repeat}
+.guida::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#000}
+input[type=range]{appearance:none;-webkit-appearance:none;background:none;margin:0;height:28px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#000;border-radius:3px}input[type=range]::-moz-range-track{height:6px;background:#000;border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:26px;margin-top:-10px;background:var(--blu);border:var(--b);border-radius:4px}input[type=range]::-moz-range-thumb{width:15px;height:23px;background:var(--blu);border:var(--b);border-radius:4px}
+.testa input[type=range]::-webkit-slider-runnable-track{background:#777}.testa input[type=range]::-moz-range-track{background:#777}.testa input[type=range]::-webkit-slider-thumb{background:var(--lime)}.testa input[type=range]::-moz-range-thumb{background:var(--lime)}
+.guida input{position:absolute;z-index:1;inset:0;width:44px;height:170px;writing-mode:vertical-lr;direction:rtl}
+.guida input::-webkit-slider-runnable-track{width:6px;height:100%;margin:0 auto}.guida input::-moz-range-track{width:6px;height:100%}
+.guida input::-webkit-slider-thumb{width:38px;height:26px;margin:0 0 0 -16px;background:linear-gradient(var(--blu) 45%,#fff 45% 55%,var(--blu) 55%)}.guida input::-moz-range-thumb{width:36px;height:24px}
+.piu{border-style:dashed;background:none;min-height:150px;height:auto;font-size:16px}
+.banco>h3.gruppo{grid-column:1/-1;margin:22px 0 0;font-weight:600;font-size:13px;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+</style></head><body>
+<div class="testa"><div><h1>Console suoni</h1>
+  <label class="gen">Generale <input id="gen" type="range" min="0" max="100"><output id="geno"></output></label><div class="vu" id="vu" role="img" aria-label="Livello in uscita"><i></i></div>
+  <button type="button" id="apri">Apri il gioco</button><button type="button" id="salva" class="pri">Salva nel progetto</button><p id="stato" role="status"></p></div></div>
+<nav id="nav" role="tablist" aria-label="Sezioni"></nav><main id="main" role="tabpanel"></main>
+<script src="ricette.js"></script><script src="mixer.js"></script><script src="banco.js"></script><script>
+const {REG,UI,TAP,MISSIONI,BASE,copia}=BANCO,$=i=>document.getElementById(i),ORD=['oper','fam','comm','sing','asso'],el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+let M=BANCO.leggi(),fileQ=window.MIXER?MIXER.quando:0,sez='ui',anno=2000,luogo={},ctx=null,B=null,suona=false,solo=null,prima=null,err='';
+
+/* ---------- salvataggio ---------- */
+const stato=()=>{$('stato').textContent=err||(M.quando>fileQ?'Il gioco aperto in questo browser usa già queste scelte. Per averle anche online e sugli altri computer, salvale nel progetto.':'Salvato nel progetto: il gioco usa queste scelte ovunque.')};
+const cambia=()=>{M.quando=Date.now();err=BANCO.scrivi(M)?'':'Questo browser non lascia memorizzare le scelte: usa «Salva nel progetto» prima di chiudere.';if(B)B.livelli(M);tic();stato()};
+BANCO.ascolta(m=>{if(m.quando!==M.quando){M=m;solo=null;disegna()}});   /* console aperta due volte */
+const DB=f=>new Promise((ok,no)=>{const r=indexedDB.open('consoleSuoni',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=f(r.result.transaction('k','readwrite').objectStore('k'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}});
+const INTESTA='/* SCELTE DEI SUONI salvate dalla console (suoni/prova.html, tasto «Salva nel progetto»). Le legge game.html. Non serve modificarlo a mano. */\n';
+let maniglia=null;DB(s=>s.get('file')).then(h=>maniglia=h||null).catch(()=>{});
+$('salva').onclick=async()=>{const q=M.quando||(M.quando=Date.now()),t=INTESTA+'window.MIXER='+JSON.stringify(M)+';\n';err='';
+  try{
+    if(window.showSaveFilePicker){
+      if(maniglia&&await maniglia.requestPermission({mode:'readwrite'})!=='granted')maniglia=null;
+      if(!maniglia){$('stato').textContent='Scegli il file mixer.js nella cartella suoni del progetto e conferma la sostituzione.';const h=await showSaveFilePicker({id:'suoni',suggestedName:'mixer.js',types:[{description:'Scelte dei suoni',accept:{'text/javascript':['.js']}}]});
+        if(h.name!=='mixer.js'){err='Il file deve chiamarsi mixer.js e stare nella cartella suoni: riprova.';return stato()}maniglia=h}
+      let w;try{w=await maniglia.createWritable()}catch(e){maniglia=null;throw e}
+      await w.write(t);await w.close();DB(s=>s.put(maniglia,'file')).catch(()=>{});fileQ=q;stato()
+    }else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download='mixer.js';a.click();$('stato').textContent='Scaricato mixer.js: mettilo nella cartella suoni del progetto al posto di quello che c’è.'}
+  }catch(e){if(e.name!=='AbortError')err='Non sono riuscito a scrivere il file. Premi di nuovo «Salva nel progetto» e scegli suoni/mixer.js.';stato()}};
+$('apri').onclick=()=>{ferma();open('../game.html?subito','gioco')};
+
+/* ---------- ascolto ---------- */
+const via=()=>{if(!ctx){ctx=new AudioContext();B=BANCO.motore(ctx);B.livelli(M);const an=ctx.createAnalyser();an.fftSize=1024;B.livello.connect(an);   /* misura dopo il volume generale */
+    const d=new Float32Array(1024),vu=$('vu'),i=vu.firstElementChild;let v=0;
+    const giro=()=>{an.getFloatTimeDomainData(d);let p=0;for(const x of d)p=Math.max(p,Math.abs(x));v=Math.max(p,v*.93);i.style.transform=`scaleX(${Math.max(0,Math.min(1,1+20*Math.log10(v+1e-6)/48))})`;vu.classList.toggle('forte',v>.8);requestAnimationFrame(giro)};giro()}ctx.resume()};
+const scenaOra=()=>sez==='ui'?null:BANCO.scena(M,sez==='mappa'?{anno:anno+.5,solo}:{mis:sez,luogo:luogo[sez],solo});
+const tic=()=>{if(sez==='ui')return;const s=scenaOra();if(suona&&B){const mis=sez!=='mappa';B.metti(s,{anno:mis?.5:(anno-2000)/26,taglio:mis?(s.chiuso?900:9000):5000,t:.25})}
+  document.querySelectorAll('.led').forEach(l=>{const k=l.dataset.k;l.classList.toggle('on',suona&&(k==='tappeto'?s.tappeto[0]>=0&&s.tappeto[1]>0:s.voci.some(v=>v.k===k&&v.v>0)))});
+  const b=$('play');if(b){b.textContent=suona?'Ferma':'Ascolta tutto';b.setAttribute('aria-pressed',suona)}document.querySelectorAll('[data-solo]').forEach(x=>{const o=suona&&solo===x.dataset.solo;x.setAttribute('aria-pressed',o);x.textContent=o?'Ferma':'Da solo'})};
+const ferma=()=>{suona=false;solo=null;if(B)B.zitto();tic()};
+const parti=k=>{via();if(suona&&solo===k)return ferma();suona=true;solo=k;tic()};
+
+/* ---------- pezzi ---------- */
+const canale=(nome,sotto,k,v,su,{azioni='',fine}={})=>{const c=el(`<section class="can"><header><b>${nome}${k?`<i class="led" data-k="${k}"></i>`:''}</b><small>${sotto}</small></header><div class="corpo" style="display:contents"></div>
+    <div class="corsa"><div class="guida"><input type="range" min="0" max="100" value="${v}" aria-label="Volume: ${nome.replace(/"/g,'')}"></div><div class="val"><output></output>${azioni}</div></div></section>`);
+  const i=c.querySelector('input'),o=c.querySelector('output'),m=()=>{o.textContent=+i.value?i.value:'Spento';o.classList.toggle('no',!+i.value)};m();
+  i.oninput=()=>{m();su(+i.value);cambia()};if(fine)i.onchange=fine;i.ondblclick=()=>{i.value=50;i.oninput();fine&&fine()};i.title='Doppio clic: torna a 50';return c};
+const versioni=(nomi,sel,su)=>{const d=el(`<div class="vers">${nomi.map((n,i)=>`<button type="button" aria-pressed="${i===sel}">${n}</button>`).join('')}</div>`);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...d.children].forEach(x=>x.setAttribute('aria-pressed',x===b));su([...d.children].indexOf(b))};return d};
+const scegliReg=(sel,su)=>{const g={};Object.entries(REG).forEach(([k,r])=>(g[r.g]||(g[r.g]=[])).push(`<option value="${k}"${k===sel?' selected':''}>${r.n}</option>`));
+  const s=el(`<select aria-label="Registrazione">${Object.entries(g).map(([n,o])=>`<optgroup label="${n}">${o.join('')}</optgroup>`).join('')}</select>`);s.onchange=()=>{su(s.value);cambia()};return s};
+const SOLO=k=>`<button type="button" data-solo="${k}" aria-pressed="false">Da solo</button>`;
+const tappeto=T=>{const c=canale('Tappeto','Musica di fondo','tappeto',T[1],v=>T[1]=v,{azioni:SOLO('tappeto')});c.querySelector('.corpo').append(versioni([...TAP,'Nessuno'],T[0]<0?TAP.length:T[0],i=>{T[0]=i===TAP.length?-1:i;cambia()}));return c};
+const traccia=(L,i,luoghi)=>{const t=L[i],k='t'+i,c=canale('Traccia '+(i+1),luoghi===0?'Negli anni che scegli':'Registrazione',k,t.vol,v=>t.vol=v,{azioni:SOLO(k)+'<button type="button" class="togli">Togli</button>'}),q=c.querySelector('.corpo');
+  q.append(scegliReg(t.reg,v=>t.reg=v));
+  if(luoghi===0){const S=(v,et,su)=>{const s=el(`<select aria-label="${et}">${Array.from({length:27},(_,j)=>`<option${2000+j===v?' selected':''}>${2000+j}</option>`).join('')}</select>`);s.onchange=()=>{su(+s.value);cambia()};return s};const d=el('<div class="anni">Dal </div>');d.append(S(t.dal,'Dal',v=>t.dal=v),' al ',S(t.al,'Al',v=>t.al=v));q.append(d)}
+  else if(luoghi){const d=el(`<div class="chips"><span>Dove si sente</span>${Object.entries(luoghi).map(([l,x])=>`<button type="button" data-l="${l}">${x.n}</button>`).join('')}</div>`),tutti=Object.keys(luoghi),ora=()=>t.dove.length?t.dove:tutti,segna=()=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',ora().includes(b.dataset.l)));segna();
+    d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;let n=ora().includes(l)?ora().filter(x=>x!==l):[...ora(),l];if(!n.length)return;t.dove=n.length===tutti.length?[]:n;segna();cambia()};q.append(d)}
+  c.querySelector('.togli').onclick=()=>{L.splice(i,1);solo=null;cambia();disegna()};return c};
+const piu=(L,nuova)=>{const b=el('<button type="button" class="piu">Aggiungi traccia</button>');b.onclick=()=>{L.push(nuova);cambia();disegna();const s=document.querySelectorAll('.can select[aria-label=Registrazione]');s[s.length-1].focus()};return b};
+
+/* ---------- sezioni ---------- */
+const SEZ=[['ui','Interfaccia','Clic, notizie, schede'],['mappa','Mappa','Dal 2000 al 2026'],...ORD.map(k=>[k,MISSIONI[k].n,MISSIONI[k].t])];
+$('nav').append(...SEZ.map(([k,n,s])=>{const b=el(`<button type="button" role="tab" data-s="${k}">${n}<small>${s}</small></button>`);b.onclick=()=>{if(sez===k)return;sez=k;solo=null;if(k==='ui')ferma();try{history.replaceState(null,'','#'+k)}catch(_){}disegna()};return b}));
+const cima=(t,p)=>{const d=el(`<div class="cima"><div><h2>${t}</h2><p>${p}</p></div><button type="button">${prima&&prima.s===sez?'Annulla il ripristino':'Torna ai livelli di partenza'}</button></div>`);
+  d.lastElementChild.onclick=()=>{const g=()=>sez==='ui'?{ui:M.ui,interfaccia:M.interfaccia}:sez==='mappa'?M.mappa:M.missioni[sez],metti=x=>{if(sez==='ui')Object.assign(M,x);else if(sez==='mappa')M.mappa=x;else M.missioni[sez]=x};
+    if(prima&&prima.s===sez){metti(prima.v);prima=null}else{prima={s:sez,v:copia(g())};metti(copia(sez==='ui'?{ui:BASE.ui,interfaccia:BASE.interfaccia}:sez==='mappa'?BASE.mappa:BASE.missioni[sez]))}solo=null;cambia();disegna()};return d};
+function disegna(){const m=$('main'),b=el('<div class="banco"></div>');m.replaceChildren();document.querySelectorAll('#nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.s===sez));$('gen').value=M.generale;$('geno').textContent=M.generale;
+  if(sez==='ui'){m.append(cima('Interfaccia','Clicca una versione per ascoltarla e sceglierla. Valgono per tutto il gioco, missioni comprese.'),b);
+    const prova=id=>{via();if(id==='trascina')for(let i=0;i<16;i++)B.suona(M,id,i*.065);else B.suona(M,id)};   /* lo strofinio è fatto di granelli: se ne sente un secondo */
+    b.append(canale('Tutta l’interfaccia','Alza o abbassa tutti insieme','',M.interfaccia,v=>M.interfaccia=v,{fine:()=>prova('tasto')}));
+    let gr='';UI.forEach(([id,n,s,v,g])=>{if(g&&g!==gr){gr=g;b.append(el(`<h3 class="gruppo">${g}</h3>`))}const c=canale(n,s,'',M.ui[id][1],x=>M.ui[id][1]=x,{azioni:'<button type="button" class="sent">Ascolta</button>',fine:()=>prova(id)});c.querySelector('.corpo').append(versioni(v,M.ui[id][0],i=>{M.ui[id][0]=i;cambia();prova(id)}));c.querySelector('.sent').onclick=()=>prova(id);b.append(c)})}
+  else{const a=el('<div class="ascolto"><button type="button" id="play"></button></div>');a.firstElementChild.onclick=()=>suona?ferma():parti(null);
+    if(sez==='mappa'){const X=M.mappa;m.append(cima('Mappa','I cantieri e il verde seguono gli anni e il punto della mappa inquadrato. Sposta l’anno per sentire come cambia.'));
+      const y=el(`<label class="an">Anno <input type="range" min="2000" max="2026" value="${anno}"><output>${anno}</output></label>`);y.querySelector('input').oninput=e=>{anno=+e.target.value;y.querySelector('output').textContent=anno;tic()};a.append(y);
+      const fisso=(k,n,s)=>{const c=canale(n,s,k,X[k][1],v=>X[k][1]=v,{azioni:SOLO(k)});c.querySelector('.corpo').append(scegliReg(X[k][0],v=>X[k][0]=v));return c};
+      b.append(tappeto(X.tappeto),fisso('strada','Strada','Sempre'),fisso('cantiere','Cantieri','Dal 2005 al 2024, quando si costruisce'),fisso('verde','Verde','Stecca fino al 2007, parco dal 2018'),...X.tracce.map((_,i)=>traccia(X.tracce,i,0)),piu(X.tracce,{reg:'gente-in-piazza',vol:40,dal:2012,al:2026}))}
+    else{const X=M.missioni[sez],Z=MISSIONI[sez],L=Z.luoghi;m.append(cima(`Missione di ${Z.n}`,L?`${Z.t}. Al chiuso la città si sente ovattata.`.replace(Object.values(L).some(x=>x.chiuso)?'':' Al chiuso la città si sente ovattata.',''):`${Z.t}. La missione non è ancora nel gioco: il sottofondo che prepari qui resta pronto.`));
+      if(L){luogo[sez]=luogo[sez]||Object.keys(L)[0];const d=el(`<div class="chips" role="group" aria-label="Luogo da ascoltare">${Object.entries(L).map(([k,x])=>`<button type="button" data-l="${k}" aria-pressed="${k===luogo[sez]}">${x.n}</button>`).join('')}</div>`);d.onclick=e=>{const q=e.target.closest('button');if(!q)return;luogo[sez]=q.dataset.l;[...d.children].forEach(x=>x.setAttribute('aria-pressed',x===q));tic()};a.append(el('<span>Ascolta da:</span>'),d)}
+      b.append(tappeto(X.tappeto),...X.tracce.map((_,i)=>traccia(X.tracce,i,L)),piu(X.tracce,{reg:sez==='asso'?'cucina-notte':'gente-in-piazza',vol:40,dove:[]}))}
+    m.append(a,b)}
+  tic();stato()}
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-solo]');if(b)parti(b.dataset.solo)});
+$('gen').oninput=()=>{M.generale=+$('gen').value;$('geno').textContent=M.generale;cambia()};
+{const h=location.hash.slice(1);if(SEZ.some(x=>x[0]===h))sez=h}disegna();
+</script></body></html>

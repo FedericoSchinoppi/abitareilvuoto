@@ -1,0 +1,1551 @@
+/* =====================================================================
+   COMPONENTI DEL GIOCO, ricostruiti dal file Figma "DESIGN" (pagina 6).
+   Misure, colori, font e ombre presi dai componenti: cambiarli qui.
+   Icone e pin esportati da Figma in immagini/gioco/interfaccia/.
+   ===================================================================== */
+@font-face{font-family:"Neopixel";src:url("font/neopixel-regular.otf") format("opentype");font-display:swap}
+:root{
+  --f-nero:#000;--f-bianco:#fff;--f-grigio1:#E5E5E5;--f-grigio2:#C8C8C8;--f-grigio3:#5D5D5D;--f-testo:#1E1E1E;
+  --f-blu:#0052FE;--f-lime:#DDFA0E;--f-rosso:#EF233C;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;--f-sans:"IBM Plex Sans",system-ui,sans-serif;--f-pixel:"Neopixel","Pixelify Sans",monospace;
+  --f-r:6px;--f-b:1.5px solid #000;
+  --f-ease:cubic-bezier(.22,1,.36,1);
+  /* i componenti sono disegnati su uno schermo largo 1920: sotto si riducono in proporzione */
+  /* GRID V2 (Figma): frame 1920 · 10 colonne · 12 righe · margine 60 · gutter 20.
+     --fk = scala dello schermo rispetto al frame da 1920 px: tutte le misure Figma si moltiplicano per lei */
+  --fk:calc(100vw / 1920px);
+  --g-m:calc(60px * var(--fk));--g-gut:calc(20px * var(--fk));
+  --g-col:calc((100vw - 2 * var(--g-m) - 9 * var(--g-gut)) / 10);
+  --g-row:calc((100vh - 2 * var(--g-m) - 11 * var(--g-gut)) / 12);
+}
+
+/* ---------- TIMELINE: le regole sono in sorgenti/timeline-gioco.css (comuni con mappa.html) ---------- */
+/* ---------- SCHEDA PERSONAGGIO (Formato Full / Mid, Uso Mappa · Missione · Reazione · Sconfitta) ----------
+   chiusa si vede la parte "Mid" (136 px: nome e ruolo); al passaggio, o quando il personaggio chiama, sale "Full" (422 px) */
+body #tray{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;gap:var(--g-gut)!important;left:var(--g-m)!important;right:var(--g-m)!important;bottom:0!important;height:auto!important;padding:0!important;pointer-events:none;overflow:visible!important}
+body #tray .gcard{pointer-events:auto;position:relative;flex:none!important;width:344px;height:422px;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  overflow:hidden;text-align:left;cursor:pointer;zoom:var(--fk);
+  transform:translateY(286px);transition:transform .6s var(--f-ease);animation:none!important;opacity:1!important;filter:none!important;outline:0}
+body #tray .gcard:hover,body #tray .gcard:focus-visible{transform:none}   /* chi chiama resta basso: si vede la fascia rossa col nome */
+body #tray .gcard.off{cursor:default}
+body #tray .gcard:focus-visible .fc-body{outline:2.5px solid var(--f-blu);outline-offset:-5px}
+.fc-sh{position:absolute;top:2px;left:2px;right:0;bottom:-7px;background:#000;border-radius:var(--f-r)!important}
+.fc-body{position:absolute;left:0;right:2px;top:0;height:429px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:16px 30px 0;
+  background:var(--f-bianco);border:var(--f-b);border-radius:var(--f-r) var(--f-r) 0 0!important;color:#000;transition:background-color .4s,color .4s}
+.fc-head{display:flex;flex-direction:column}
+.fc-name{font:400 41px/normal var(--f-pixel);color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-sub,.fc-lab{font:500 14px/16px var(--f-sans);color:inherit}
+.fc-low{display:flex;flex-direction:column;gap:16px}
+.fc-bars{display:flex;flex-direction:column;gap:17px}
+.fc-bar{position:relative;height:5px;background:var(--f-grigio1)}
+.fc-bar i{position:absolute;left:0;top:0;bottom:0;background:#000;transition:width .6s var(--f-ease)}
+.fc-bar i.was{background:var(--f-grigio2)}
+.fc-bar i.bad{background:var(--f-rosso)}
+.fc-lab{display:block;height:13px}
+.fc-row,.fc-bar,.fc-bub,.fc-pt,.fc-sh,.fc-name,.fc-sub,.fc-soon{display:block}
+.fc-head,.fc-low,.fc-bars,.fc-body{display:flex}
+.fc-pt{position:relative;width:279px;height:204px;flex:none;overflow:visible}
+.fc-pt>*{position:absolute;left:14.87%;top:-.13%;width:85.13%;height:101.47%}
+.fc-pt svg>rect:first-child{fill:transparent!important}
+/* ritratti: posizione e larghezza prese dalle schede Figma (Frame 14, 56:2273 e istanza 56:2274), riquadro largo 279 a 223,5 px dall'alto della scheda.
+   PNG 2× ritagliati come il riquadro Figma (largo quanto il riquadro, alto 204: il bordo basso della scheda taglia l'immagine) */
+.fc-pt img{top:0;left:140px;height:204px;width:auto;max-width:none;translate:-50% 0}
+.fc-soon{font:500 14px/16px var(--f-sans);color:#333}
+/* Missione: scheda rossa, testo bianco, fumetto con la richiesta */
+.gcard.call .fc-body,.gcard.v-sconfitta .fc-body{background:var(--f-rosso);color:#fff}
+.fc-bub{position:relative;width:99.08%;height:86px;flex:none}
+.fc-bub img{position:absolute;left:0;top:0;width:100%;height:85.834px}
+.fc-bub img.sh{left:2px;top:2px;height:85.834px;filter:brightness(0)}
+.fc-bub p{position:absolute;left:5.5%;top:13px;width:89.91%;height:48px;display:flex;align-items:center;margin:0;font:500 16px/19px var(--f-sans);color:#000}
+/* Sconfitta: barre nere su rosso */
+.gcard.v-sconfitta .fc-bar i{background:#000}
+.gcard.v-sconfitta .fc-bar.full{background:#000}
+
+/* ---------- PIN PERSONAGGIO (Passivo blu / Missione rosso) ---------- */
+#lPins .gpin{cursor:pointer}
+#lPins .gpin image{transition:transform .3s var(--f-ease)}
+#lPins .gpin:hover image{transform:translateY(-4px)}
+/* ---------- OUT OF VIEW: chi ti chiama è fuori dallo schermo ---------- */
+.fuori{position:fixed;z-index:18;width:55px;height:55px;scale:var(--fk);margin:-27.5px 0 0 -27.5px;cursor:pointer;display:none;animation:fuoriIn .4s var(--f-ease)}
+.fuori.on{display:block}
+.fuori i{position:absolute;inset:0;border-radius:50%!important;background:var(--f-rosso);border:var(--f-b);box-shadow:2px 2px 0 #000;display:grid;place-items:center;font:700 27px/25px var(--f-mono);font-style:normal;color:#fff}
+.fuori img{position:absolute;left:50%;top:50%;width:14px;height:12px;margin:-6px 0 0 -7px;transform:rotate(var(--a)) translateX(36px) rotate(90deg)}
+@keyframes fuoriIn{from{opacity:0;transform:scale(.6)}}
+
+/* ---------- BUTTON AVVISO (cerchio 60) ---------- */
+.f-av{position:relative;display:block;width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer;flex:none;transition:transform .18s var(--f-ease)}
+.f-av::before{content:"";position:absolute;left:2px;top:2px;width:58px;height:58px;border-radius:50%!important;background:#000}
+.f-av::after{content:"";position:absolute;left:0;top:0;width:58px;height:58px;box-sizing:border-box;border-radius:50%!important;background:var(--f-rosso);border:var(--f-b)}
+.f-av.grigio::after{background:var(--f-grigio1)}
+.f-av img{position:absolute;z-index:1;left:12px;top:12px;width:35px;height:35px}
+.f-av.cronaca img{left:15px;top:19px;width:30px;height:24px}
+.f-av.notizia img{left:11px;top:12px;width:34.2px;height:34.2px;transform:rotate(15deg)}
+.f-av.block img{width:34px;height:34px}
+.f-av b{position:absolute;z-index:1;inset:0 1px 1px 0;display:grid;place-items:center;font:600 29px/25px var(--f-mono);color:#000}
+button.f-av:hover{transform:translateY(-2px)}
+button.f-av:active{transform:translateY(1px)}
+
+
+/* ---------- BOX CRONACA / NOTIZIA (fumetto sopra l'edificio) ---------- */
+.fbox{position:absolute;z-index:4;width:320px;padding-top:20px;pointer-events:auto;cursor:default;zoom:var(--fk);transform:translate(-50%,calc(-100% - 22px));animation:fbIn .35s var(--f-ease)}
+.fbox.out{animation:fbOut .4s ease-in forwards}
+@keyframes fbIn{from{opacity:0;transform:translate(-50%,calc(-100% - 8px)) scale(.97)}}
+@keyframes fbOut{to{opacity:0;transform:translate(-50%,calc(-100% - 32px))}}
+.fb-box{position:relative;width:300px;box-sizing:border-box;padding:16px 16px 19px;background:#fff;border:var(--f-b);border-radius:var(--f-r) 0 var(--f-r) var(--f-r)!important;box-shadow:2px 2px 0 #000;display:flex;flex-direction:column;gap:13px}
+.fb-tag{align-self:flex-start;height:25px;padding:1px 10px;display:flex;align-items:center;background:#000;font:700 16px/19px var(--f-mono);text-transform:uppercase;color:#fff;white-space:nowrap}
+.fb-tit{padding:6px 12px;background:var(--f-lime);font:700 16px/19px var(--f-mono);text-transform:uppercase;color:var(--f-testo)}
+.fb-txt{margin:0;padding:0 12px;font:500 16px/19px var(--f-sans);color:var(--f-testo)}
+
+
+.fbox .f-av{position:absolute;left:260px;top:0}
+
+.fbox{transition:opacity .3s}
+.fbox.giu{transform:translate(-50%,22px)}
+
+.fbox.giu{animation:fbInG .35s var(--f-ease)}.fbox.giu.out{animation:fbOutG .4s ease-in forwards}
+@keyframes fbInG{from{opacity:0;transform:translate(-50%,8px) scale(.97)}}
+@keyframes fbOutG{to{opacity:0;transform:translate(-50%,32px)}}
+
+/* ---------- BOX DATI (Box_Sintomi: Costo, Investimento, Popolazione, Budget) ---------- */
+body .mtag.fdati{gap:13px!important;flex-direction:column;align-items:flex-start;zoom:var(--fk)}
+.fdato{position:relative;display:flex;flex-direction:column;gap:3px;padding:13px;background:var(--f-lime);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000}
+.fdato .r{display:flex;gap:4px;align-items:flex-start}
+.fdato img{width:25px;height:25px;flex:none}
+.fdato b{height:25px;padding:1px 10px;box-sizing:border-box;display:flex;align-items:center;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap}
+.fdato span{font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap}
+
+/* ---------- MODALITÀ FONTI: bottoni Figma ---------- */
+/* scheda chiusa = formato "Mid": solo nome e ruolo; barre e ritratto compaiono quando sale */
+.gcard .fc-low{transition:opacity .35s}
+body #tray .gcard:not(:hover):not(:focus-visible):not(.call) .fc-low{opacity:0;transition:opacity .2s}
+
+/* ---------- sfumature nere sopra e sotto (Figma: Rectangle 95 e 96) ---------- */
+body .mapwrap::after{height:calc(130px * var(--fk))!important;background:linear-gradient(rgba(0,0,0,.77),rgba(0,0,0,0))!important}
+body .mapwrap::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(199px * var(--fk));z-index:2;pointer-events:none;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.93))}
+/* ---------- griglia visibile (tasto G): come in Figma, colonne e righe rosse al 10% ---------- */
+.g-grid{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+.g-grid.on{display:block}
+.g-grid>div{position:absolute;inset:0;display:grid;padding:var(--g-m);gap:var(--g-gut)}
+.g-grid .c{grid-template-columns:repeat(10,1fr)}
+.g-grid .r{grid-template-rows:repeat(12,1fr)}
+.g-grid i{background:rgba(255,0,0,.1)}
+
+
+/* ---------- tasto INVENTARIO nella scheda (Figma: inventario 122:1592, button_Comando Rosso/Archivio_C): cerchio rosso 60 px con la cartella,
+   in basso a destra del ritratto. Si vede quando la scheda è alzata (sta dentro .fc-low) ---------- */
+body #tray .gcard .fc-pt>.fc-inv{left:218.5px;top:119.5px;width:60px;height:60px;cursor:pointer;z-index:2;border-radius:50%!important;outline:0}
+.fc-inv::before,.fc-inv::after{content:"";position:absolute;width:59px;height:59px;box-sizing:border-box;border:var(--f-b);border-radius:50%!important}
+.fc-inv::before{left:1px;top:.5px;background:#000}
+.fc-inv::after{left:0;top:-.5px;background:var(--f-blu);transition:background-color .2s,transform .2s var(--f-ease)}
+.fc-inv:hover::after{background:#0044D6}
+.fc-inv:active::after{transform:translate(1px,1px)}
+.fc-inv:focus-visible::after{outline:2.5px solid var(--f-blu);outline-offset:2px}
+body #tray .gcard .fc-pt>.fc-inv>img{translate:none;position:absolute;left:13px;top:12px;width:32.838px;height:32.838px;z-index:1}
+
+/* ---------- INVENTARIO (Figma: inventario 122:1598, frame 1920 × 1247): misure del frame, scalate con --fk ---------- */
+.inv{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.59);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.inv.on{opacity:1;visibility:visible;transition:opacity .3s}
+.inv-st{position:absolute;left:50%;width:1920px;overflow:hidden;overflow:clip;color:#000}   /* la tavola 1920 × 1247 del Figma intera nello schermo */
+.inv-st>*{position:absolute}
+.inv-date{left:60px;top:38px;width:162px;height:60px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);color:#E5E5E5;text-transform:uppercase;white-space:pre}
+.inv-date b{font-weight:700;color:var(--f-lime)}
+.inv-cmd{width:60px;height:60px;padding:0;background:none;border:0;cursor:pointer}
+.inv-cmd::before,.inv-cmd::after{content:"";position:absolute;width:59px;height:59px;box-sizing:border-box;border:var(--f-b);border-radius:var(--f-r)!important}
+.inv-cmd::before{left:1px;top:.5px;background:#000}
+.inv-cmd::after{left:0;top:-.5px;background:var(--f-blu);transition:background-color .2s,transform .2s var(--f-ease)}
+.inv-cmd:hover::after{background:#0044D6}.inv-cmd:active::after{transform:translate(1px,1px)}
+.inv-cmd:focus-visible{outline:2.5px solid var(--f-blu);outline-offset:3px;border-radius:var(--f-r)!important}
+.inv-cmd img{position:absolute;z-index:1}
+.inv-x{left:1800px;top:39px}
+.inv-x img{left:9.9px;top:9.3px;width:40.27px;height:40.27px;transform:rotate(45deg)}
+/* linguette: grigie dietro il foglio; quella attiva è bianca e fa un pezzo unico con il foglio */
+.inv-tab{position:absolute;top:136px;width:342px;height:115px;padding:0 30px 22px;box-sizing:border-box;display:flex;align-items:center;background:#C8C8C8;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;
+  font:400 41px/normal var(--f-pixel);color:#000;text-align:left;cursor:pointer;}
+.inv-tab:hover{background:#E5E5E5}
+.inv-tab:focus-visible{outline:2.5px solid var(--f-blu);outline-offset:-6px}
+.inv-tab[aria-selected="true"]{z-index:2;padding-bottom:12px;background:#fff;border-radius:var(--f-r) var(--f-r) 0 0!important;cursor:default}
+.inv-sheet{z-index:1;left:60px;top:239.5px;width:1798px;bottom:-10px;background:#fff;border:var(--f-b);box-shadow:2px 2px 0 #000}
+.inv-head{z-index:3;left:242px;top:286px;width:706px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.inv-head h2{margin:0;font:400 41px/normal var(--f-pixel)}
+.inv-tag{display:flex;align-items:center;height:31.746px;padding:1.27px 12.699px;box-sizing:border-box;background:#000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap}
+.inv-tag.s{font-size:16px;line-height:19px;padding:1px 10px}
+.inv-tag.lime{background:var(--f-lime);color:#000;width:100%}
+/* griglia degli oggetti, con la sua barra di scorrimento grigia a sinistra */
+.inv-grid{z-index:3;left:242px;bottom:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,164px);column-gap:18px;row-gap:17px;align-content:start;box-sizing:border-box;overscroll-behavior:contain}
+.inv-grid::-webkit-scrollbar{display:none}
+.inv-bar{z-index:3;left:212px;top:442px;width:10px;height:554px;background:#E5E5E5}
+.inv-bar i{position:absolute;left:0;top:0;width:10px;height:39px;background:#262626;cursor:grab;transition:background-color .2s}
+.inv-bar i:hover,.inv-bar i:active{background:#000}
+.inv-bar i:active{cursor:grabbing}
+.inv-slot{position:relative;width:164px;height:165px;padding:0;background:none;border:0;cursor:pointer;text-align:left}
+.inv-slot::before{content:"";position:absolute;left:0;top:0;width:162px;height:162px;background:url(immagini/gioco/inventario/slot.svg) 0 0/162px 162px no-repeat}
+.inv-slot.chiuso{cursor:pointer}
+.inv-slot.chiuso::before{background-image:url(immagini/gioco/inventario/slot-vuoto.svg)}
+.inv-slot.sel::before{background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-sizing:border-box;box-shadow:2px 2px 0 #000}
+.inv-slot:focus-visible{outline:2.5px solid var(--f-blu);outline-offset:2px;border-radius:var(--f-r)!important}
+.inv-slot>img{position:absolute;left:16px;top:26px;width:130px;height:112px;object-fit:contain;transition:transform .25s var(--f-ease)}
+.inv-slot:not(.lock):hover>img{transform:translateY(-3px) rotate(-1.5deg)}
+.inv-slot.chiuso>img{left:17px;top:28px;width:129.863px;height:109px}
+.inv-slot .tip{position:absolute;left:17px;top:139px;z-index:2;align-items:center;height:31.746px;padding:1.27px 12.699px;box-sizing:border-box;border-radius:var(--f-r)!important;background:rgba(0,0,0,.7);
+  font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none}
+.inv-slot:hover .tip,.inv-slot:focus-visible .tip{opacity:1;transform:none}
+/* oggetto aperto: immagine inclinata, tasto per aprirla a parte, scheda di testo */
+.inv-det{z-index:3;left:1082px;top:329px;width:652px;height:456px;display:flex;align-items:center;justify-content:center}
+.inv-det .pic{display:block;max-width:628px;max-height:419px;object-fit:contain;transform:rotate(-3.47deg);filter:drop-shadow(0 6px 18px rgba(0,0,0,.3))}
+.inv-det .pic.foto{width:628px;height:419px;object-fit:cover;filter:none;box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.inv-det .inv-link{position:absolute;right:-4px;bottom:1px}
+.inv-txt{z-index:3;left:1152px;top:826px;width:546px;display:flex;flex-direction:column;align-items:flex-start;gap:15px}
+.inv-txt .when{display:flex;flex-direction:column;align-items:flex-start;width:327px}
+.inv-txt h3{margin:0;font:700 23px/25px var(--f-mono);text-transform:uppercase}
+.inv-txt .body{position:relative;width:525px;max-height:137px;overflow:hidden;font:500 16px/19px var(--f-sans)}
+.inv-txt .body.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:66px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.inv-txt .fx{font:700 16px/19px var(--f-mono);color:var(--f-blu);text-transform:uppercase}
+.inv-txt .fx:empty{display:none}
+/* ritratto davanti alla griglia, pieno come nel Figma (il fondo dei PNG è trasparente) */
+.inv-pt{z-index:4;left:91px;width:262px;height:204px;pointer-events:none}
+.inv-pt img{position:absolute;top:0;left:140px;height:204px;max-width:none;translate:-50% 0}
+.inv-st{transition:transform .45s var(--f-ease)}
+@media (prefers-reduced-motion:reduce){.inv,.inv-st *{transition:none!important}}
+body.inv-on .app .timeline,body.inv-on #tray,body.inv-on .fuori,body.inv-on .fbox{visibility:hidden}   /* inventario aperto: sopra la mappa restano solo data e chiusura, come nel Figma */
+
+/* ---------- INTRO (Figma: intro 123:2456): la mappa grigia sotto, titolo lime su fascia nera, tasto rosso ---------- */
+body.g-in-intro .app .timeline,body.g-in-intro #tray,body.g-in-intro #lPins,body.g-in-intro .fuori,body.g-in-intro .fbox{visibility:hidden}
+
+/* ---------- SCHEDA BLOCCATA (Figma: personaggi bloccati 123:2471, Scheda Personaggio Formato=Blocked): grigia, solo il lucchetto ---------- */
+body #tray .gcard.off,body #tray .gcard.off:hover,body #tray .gcard.off:focus-visible{transform:translateY(286px)}
+.gcard.off .fc-sh{background:#262626}
+.gcard.off .fc-body{background:var(--f-grigio2,#C8C8C8);border-color:#262626;align-items:center;justify-content:flex-start}
+.gcard.off .fc-head,.gcard.off .fc-low{display:none}
+.fc-lock{position:relative;width:60px;height:72px;flex:none}
+.fc-lock::before{content:"";position:absolute;left:1px;top:12.5px;width:58.9px;height:58.9px;border-radius:50%!important;background:var(--f-grigio1,#E5E5E5)}
+.fc-lock img{position:absolute;left:13px;top:24.5px;width:34.985px;height:34.985px}
+
+/* ---------- SCENARIO PASSIVO (Figma: SCENARIO PASSIVO 123:2633) ---------- */
+.g-scen{position:fixed;inset:0;z-index:1500;opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-scen.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+.g-scen.ill{background:#F5F5F5}
+.g-scen .st{position:absolute;left:50%;bottom:0;width:1920px;height:1247px;transform-origin:50% 100%;transform:translateX(-50%) scale(var(--sk,1));overflow:visible}   /* scena: copre tutto lo schermo, appoggiata in basso (se lo schermo è largo si taglia il cielo, non il personaggio) */
+.g-scen.ill{overflow:hidden}
+.g-scen .ui>*{position:absolute;zoom:var(--fk)}   /* comandi: agli angoli dello schermo */
+.g-scen:not(.ill) .st{visibility:hidden}
+.g-scen .st>*{position:absolute}
+.g-scen .bg{left:0;top:-179.9px;width:1920px;height:1431.4px;max-width:none}
+.g-scen:not(.ill) .bg,.g-scen:not(.ill) .fig,.g-scen:not(.ill) .ombra,.g-scen:not(.ill) .ogg{display:none}
+.g-scen .ombra{left:1514px;top:1068.1px;width:126.63px;height:85.09px;display:flex;align-items:center;justify-content:center;mix-blend-mode:multiply}
+.g-scen .ombra img{width:115.81px;height:57.06px;transform:rotate(165deg) scaleY(-1)}
+.g-scen .fig{left:1521.5px;top:825px;width:123.84px;height:318.22px;transform:scaleX(-1)}
+.g-scen .fum{left:1448px;top:684px;width:256px;height:118.5px}
+/* camminata: percorso tratteggiato che il personaggio consuma; mirino sul terreno libero */
+.g-scen .scia{position:absolute;left:0;top:0;width:1920px;height:1247px;pointer-events:none;overflow:visible}
+.g-scen .scia polyline{fill:none;stroke:var(--f-blu);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 12}
+.g-scen .st{touch-action:none}
+.g-scen.ill .st.suolo,.g-scen.ill .st.cammina{cursor:crosshair}
+.g-scen .fig,.g-scen .ombra,.g-scen .st>.fum{will-change:transform}
+.g-scen .fum img{position:absolute;left:0;top:0;width:256px;height:118.5px}
+.g-scen .fum img.sh{left:2px;top:2px}
+.g-scen .fum p{position:absolute;left:15.6px;top:.4px;width:224px;height:106px;margin:0;display:flex;align-items:center;font:500 16px/19px var(--f-sans);color:#000}
+.g-scen .fum p span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.g-scen .date{left:60px;top:38px;width:162px;height:60px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);color:#E5E5E5;text-transform:uppercase;white-space:pre}
+.g-scen .date b{color:var(--f-lime)}
+.g-scen .x{right:59px;top:38px;width:60px;height:60px;padding:0;background:none;border:0;cursor:pointer}
+.g-scen .x::before,.g-scen .x::after{content:"";position:absolute;width:59px;height:59px;box-sizing:border-box;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-scen .x::before{left:1px;top:.5px;background:#000}
+.g-scen .x::after{left:0;top:-.5px;background:var(--f-grigio1,#E5E5E5);transition:background-color .2s,transform .2s var(--f-ease)}
+.g-scen .x:hover::after{background:#fff}.g-scen .x:active::after{transform:translate(1px,1px)}
+.g-scen .x:focus-visible{outline:2.5px solid var(--f-blu);outline-offset:3px}
+.g-scen .x img{position:absolute;z-index:1;left:9.9px;top:9.3px;width:40.27px;height:40.27px;transform:rotate(45deg)}
+/* oggetti da raccogliere: alone lime, al clic finiscono nell'inventario */
+.g-scen .ogg{padding:0;background:none;border:0;cursor:pointer;}
+.g-scen .ogg img{position:absolute}
+.g-scen .ogg:hover{transform:translateY(-4px)}
+.g-scen .ogg:focus-visible{outline:2.5px solid var(--f-blu);outline-offset:4px}
+.g-scen .ogg.preso{opacity:0;pointer-events:none;transform:translateY(-30px) scale(.6);transition:opacity .28s,transform .5s var(--f-ease)}
+.g-scen .ogg.g1{left:230.3px;top:497.3px;}
+.g-scen .ogg.g2{left:1283.4px;top:669.3px;width:97.52px;height:84.57px}
+.g-scen .ogg.g2 .pic{left:1.6px;top:1.7px;width:95.18px;height:82px}
+/* scheda "Box" in basso a sinistra: nome, barre, tasto inventario */
+.g-mis .box,.g-scen .box{left:60px;bottom:0;width:344px;height:327px;overflow:hidden}
+.g-mis .box .sh,.g-scen .box .sh{position:absolute;left:2px;top:3px;right:0;height:432px;background:#000;border-radius:var(--f-r)!important}
+.g-mis .box .bd,.g-scen .box .bd{position:absolute;left:0;top:0;width:342px;height:432px;box-sizing:border-box;padding:16px 30px 0;display:flex;flex-direction:column;gap:37px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis .box .nm,.g-scen .box .nm{font:400 41px/normal var(--f-pixel)}
+.g-mis .box .sb,.g-scen .box .sb{font:500 14px/16px var(--f-sans)}
+.g-mis .box .bars,.g-scen .box .bars{display:flex;flex-direction:column;gap:17px}
+.g-mis .box .bars>span,.g-scen .box .bar,.g-scen .box .bars>span,.g-scen .box .bar{display:block}
+.g-mis .box .bar,.g-scen .box .bar{height:5px;background:var(--f-grigio1,#E5E5E5);position:relative}
+.g-mis .box .bar i,.g-scen .box .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--f-blu)}
+.g-mis .box .lab,.g-scen .box .lab{display:block;height:13px;font:500 14px/16px var(--f-sans)}
+.g-mis .box .lo,.g-scen .box .lo{display:flex;flex-direction:column;align-items:flex-end;gap:40px}
+.g-mis .box .fc-inv,.g-scen .box .fc-inv{position:relative;display:block;width:60px;height:60px;cursor:pointer}
+.g-mis .box .fc-inv>img,.g-scen .box .fc-inv>img{position:absolute;left:13px;top:12px;width:32.838px;height:32.838px;z-index:1}
+body.g-in-scen .app .timeline,body.g-in-scen #tray,body.g-in-scen #lPins,body.g-in-scen .fuori,body.g-in-scen .fbox{visibility:hidden}
+.g-scen:not(.ill){pointer-events:none}.g-scen:not(.ill) .ui>*{pointer-events:auto}
+.g-scen .ui>.fum{display:none}.g-scen:not(.ill) .ui>.fum{display:block;left:50%;top:40%;margin-left:-128px}   /* senza illustrazione il fumetto sta sopra il luogo, al centro */
+@media (prefers-reduced-motion:reduce){.g-intro,.g-scen,.g-scen *{transition:none!important;animation:none!important}}
+
+/* ---------- correzioni: intro, linguette, documento vero, vista ingrandita (Figma: inventario-specifico 124:3265), animazioni ---------- */
+/* linguetta attiva: un pezzo unico con il foglio, senza ombra né riga sotto */
+.inv-tab[aria-selected="true"]{box-shadow:2px 0 0 #000;height:106px;border-bottom:0}   /* anche la linguetta scelta ha l'ombra nera, sul lato destro fino al foglio */
+.inv-tab[aria-selected="true"]::after{content:none}   /* la linguetta scelta (alta 106, fino a 242) copre già da sola il bordo alto del foglio (239,5): niente striscia bianca, che tagliava il bordo sinistro */
+.inv-tab{transition:background-color .2s,transform .2s var(--f-ease)}
+.inv-tab:not([aria-selected="true"]):hover{transform:translateY(-4px)}
+/* a destra: il documento vero (foto, articolo, documento), non l'icona */
+.inv-det .doc{width:628px;height:419px;transform:rotate(-3.47deg);box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.doc{position:relative;flex:none;overflow:hidden;background:#fff;color:#111;text-align:left}
+.doc.foto{background:#d9d9d9}
+.doc.foto img{display:block;width:100%;height:100%;object-fit:cover}
+.doc.foto.attesa::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#d9d9d9 30%,#ececec 50%,#d9d9d9 70%) 0 0/200% 100%;animation:docLoad 1.2s linear infinite}
+@keyframes docLoad{to{background-position:-200% 0}}
+.doc.giornale{background:#F3EFE4;padding:26px 34px;box-sizing:border-box;font-family:Georgia,"Times New Roman",serif}
+.doc.giornale .testata{font:900 34px/1 Georgia,serif;letter-spacing:-.01em;text-align:center;border-bottom:3px double #111;padding-bottom:8px}
+.doc.giornale .riga{display:flex;justify-content:space-between;font:700 11px/1 var(--f-mono);text-transform:uppercase;border-bottom:1px solid #111;padding:6px 0;margin-bottom:12px}
+.doc.giornale h4{margin:0 0 10px;font:700 27px/1.08 Georgia,serif}
+.doc.giornale .cols{columns:2;column-gap:22px;font:13.5px/1.42 Georgia,serif;text-align:justify;hyphens:auto}
+.doc.giornale .cols::first-letter{float:left;font:700 40px/.9 Georgia,serif;margin:3px 6px 0 0}
+.doc.carta{padding:30px 40px;box-sizing:border-box;font:13px/1.5 var(--f-sans);background:#FBFBF8}
+.doc.carta .int{display:flex;justify-content:space-between;align-items:flex-start;font:700 11px/1.3 var(--f-mono);text-transform:uppercase;border-bottom:1.5px solid #111;padding-bottom:10px;margin-bottom:16px}
+.doc.carta h4{margin:0 0 10px;font:700 20px/1.2 var(--f-mono);text-transform:uppercase}
+.doc.carta .tim{position:absolute;right:38px;bottom:30px;padding:6px 12px;border:2.5px solid #C4122F;color:#C4122F;font:700 13px/1 var(--f-mono);text-transform:uppercase;transform:rotate(-8deg);opacity:.8}
+.doc.carta .firma{position:absolute;left:40px;bottom:30px;font:italic 15px/1 Georgia,serif;border-top:1px solid #111;padding-top:6px;width:180px}
+/* vista ingrandita: pannello scuro sopra il foglio, documento al centro, X grigia */
+.inv-zoom{position:absolute;inset:0;z-index:10;visibility:hidden;pointer-events:none}
+.inv-zoom.on{visibility:visible;pointer-events:auto}
+.inv-zoom>*{position:absolute}
+.inv-zoom .pan{left:60px;top:136px;width:1798px;height:1051.5px;background:#262626;border:var(--f-b);border-radius:var(--f-r) var(--f-r) 0 0!important;box-shadow:2px 2px 0 #000;opacity:0;transition:opacity .35s}
+.inv-zoom .box{left:314px;top:231px;width:1290px;height:860px;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.6) rotate(-3.47deg);transition:transform .55s var(--f-ease),opacity .35s}
+.inv-zoom .box .doc{width:628px;height:419px;transform:scale(2.0541);box-shadow:0 2px 18px 5px rgba(0,0,0,.25)}
+.inv-zoom .box .doc.foto{transform:none;width:auto;height:auto;max-width:1290px;max-height:860px;background:none;box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.inv-zoom .box .doc.foto img{width:auto;height:auto;max-width:1290px;max-height:860px}
+.inv-zoom .zx{left:1800px;top:38px;opacity:0;transition:opacity .3s}
+.inv-zoom.on .pan,.inv-zoom.on .zx{opacity:1}
+.inv-zoom.on .box{opacity:1;transform:none}
+.inv-zoom .zx::after{background:var(--f-grigio1,#E5E5E5)}
+.inv-zoom .zx:hover::after{background:#fff}
+.inv-st.zoomed>.inv-x{visibility:hidden}
+/* animazioni: oggetto scelto, cambio di personaggio */
+.inv-det .doc,.inv-txt{transition:opacity .3s,transform .45s var(--f-ease)}
+.inv-det.cambia .doc{opacity:0;transform:rotate(-6deg) translateY(14px) scale(.97)}
+.inv-txt.cambia{opacity:0;transform:translateY(8px)}
+.inv-grid .inv-slot{animation:slotIn .32s var(--f-ease) backwards;animation-delay:calc(var(--k,0) * 18ms)}
+@keyframes slotIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.inv-head{transition:opacity .3s}
+.g-scen .st{transition:transform .8s var(--f-ease)}
+.g-scen:not(.on) .st{transform:translateX(-50%) scale(calc(var(--sk,1) * 1.04))}
+.g-scen .ui>*{transition:opacity .28s .15s,transform .5s var(--f-ease) .15s}
+.g-scen:not(.on) .ui>*{opacity:0;transform:translateY(10px)}
+@media (prefers-reduced-motion:reduce){.inv-grid .inv-slot{animation:none}.inv-zoom *,.inv-det .doc,.inv-txt{transition:none!important}}
+.inv-zoom .zx img{left:9.9px;top:9.3px;width:40.27px;height:40.27px;transform:rotate(45deg)}
+.inv-st.zoomed>:not(.inv-zoom):not(.inv-date){visibility:hidden}   /* come nel Figma: restano solo data, pannello e X */
+.inv-zoom .box .doc.foto,.inv-zoom .box .doc.foto img{width:1290px;height:860px;max-width:none;max-height:none;object-fit:cover}   /* Figma: foto 1290 × 860 */
+
+/* ---------- SCHEDA EDIFICIO (come la scheda della mappa in index.html) ---------- */
+.g-info{position:fixed;right:calc(60px * var(--fk));top:calc(156px * var(--fk));z-index:30;width:340px;max-height:calc(100vh - 156px * var(--fk) - 250px * var(--fk));overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
+  background:#fff;color:#000;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;padding:24px;
+  opacity:0;transform:translateX(16px);clip-path:inset(0 0 0 100%);pointer-events:none;transition:opacity .2s,transform .3s var(--f-ease),clip-path .3s var(--f-ease)}
+.g-info.on{opacity:1;transform:none;clip-path:inset(-12px -12px -12px -12px);pointer-events:auto;transition:opacity .3s,transform .55s var(--f-ease),clip-path .55s var(--f-ease)}
+.g-info .x{position:absolute;top:12px;right:12px;width:36px;height:36px;display:grid;place-items:center;padding:0;background:var(--f-blu);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;cursor:pointer;transition:transform .2s var(--f-ease)}
+.g-info .x:hover{transform:translateY(-2px)}.g-info .x:active{transform:translateY(1px)}
+.g-info .x img{width:28px;height:28px;display:block;transform:rotate(45deg)}
+.g-info h3{margin:0 44px 8px 0;font:700 24px/1.05 "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;text-transform:uppercase}
+.g-info .price{display:grid;gap:4px;margin:8px 0 16px;padding:12px 16px;background:var(--f-lime);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000}
+.g-info .price b{font:700 30px/1 var(--f-mono);letter-spacing:-.02em;color:var(--f-blu)}
+.g-info .price small{margin-top:4px;font:700 11px/1.25 var(--f-mono);text-transform:uppercase}
+.g-info .price em{font:600 11px/1.25 var(--f-mono);font-style:normal;color:#333}
+.g-info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px;font:14px/1.35 var(--f-sans)}
+.g-info dt{font:700 11px/1.6 var(--f-mono);text-transform:uppercase;color:#5c5c5c}
+.g-info dd{margin:0}
+.g-info p{margin:0;font:14.5px/1.5 var(--f-sans);color:#2a2a2a}
+body.inv-on .g-info,body.g-in-scen .g-info,body.g-in-miss .g-info,body.g-in-intro .g-info{visibility:hidden}
+
+/* ---------- MISSIONE (Figma: MISSIONE - Introduzione / Esplorazione 1 e 2 / Fine missione / Video finale) ---------- */
+.g-mis{position:fixed;inset:0;z-index:1600;background:#F5F5F5;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-mis.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+.g-mis .sc{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .32s var(--f-ease),visibility 0s .32s}
+.g-mis .sc.on{opacity:1;visibility:visible;transition:opacity .32s var(--f-ease)}
+.g-mis .st{position:absolute;left:50%;bottom:0;width:1920px;height:1247px;transform-origin:50% 100%;}
+.g-mis .st>*,.g-mis .w>*{position:absolute}
+.g-mis .ui>*{position:absolute;zoom:var(--fk)}
+.g-mis .w{position:absolute;left:0;top:0;width:1920px;height:1247px;transition:transform 1.6s cubic-bezier(.65,0,.35,1)}
+.g-mis .sh-b{left:-41px;top:1012px;width:2032px;height:240px;opacity:.4;transform:rotate(180deg)}
+.g-mis .sh-t{left:-41px;top:-4px;width:1993px;height:240px;opacity:.4}
+.g-mis .om{mix-blend-mode:multiply;display:flex;align-items:center;justify-content:center}
+.g-mis .om img{width:92%;height:67%}
+.g-mis .fg{transition:opacity .3s}
+.g-mis .fg.mir{transform:scaleX(-1)}
+.g-mis .date{left:60px;top:38px;width:162px;height:60px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);color:#E5E5E5;text-transform:uppercase;white-space:pre}
+.g-mis .date b{color:var(--f-lime)}
+/* tasto grigio "avanti" (rosso nella finestra di fine missione) */
+.g-mis .av{width:60px;height:60px;padding:0;background:none;border:0;cursor:pointer}
+.g-mis .av::before,.g-mis .av::after{content:"";position:absolute;box-sizing:border-box;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis .av::before{left:1px;top:.5px;width:59px;height:59px;background:#000}
+.g-mis .av::after{left:0;top:-.5px;width:59px;height:59px;background:var(--f-grigio1,#E5E5E5);transition:background-color .2s,transform .2s var(--f-ease)}
+.g-mis .av:hover::after{background:#fff}.g-mis .av:active::after{transform:translate(1px,1px)}
+.g-mis .av img{position:absolute;z-index:1;left:10px;top:9.29px;width:39.16px;height:39.16px}
+.g-mis :focus,.g-mis :focus-visible,.g-mis:focus,.g-scen :focus-visible,.g-scen :focus-visible .fr,.doc.flip:focus-visible .fr,.fb :focus-visible{outline:0!important}
+/* contatore 0/10 */
+.g-mis .cnt{right:60px;bottom:59px;min-width:91px;height:60px}
+.g-mis .cnt::before{content:"";position:absolute;left:2px;top:2px;right:0;bottom:0;background:#000;border-radius:var(--f-r)!important}
+.g-mis .cnt span{position:relative;display:flex;align-items:center;justify-content:center;height:58px;margin-right:2px;padding:0 15px;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);white-space:nowrap}
+.g-mis .cnt b{color:var(--f-blu);font-weight:700;display:inline-block}
+.g-mis .cnt.scatta b{animation:cntPop .35s var(--f-ease)}
+@keyframes cntPop{40%{transform:scale(1.5)}}
+/* interazioni: Parla / Entra / Guarda */
+.g-mis .mi{height:50px;padding:0;background:none;border:0;cursor:pointer;text-align:left}
+.g-mis .mi::before{content:"";position:absolute;left:2px;top:2px;right:0;bottom:0;background:#000;border:var(--f-b)}
+.g-mis .mi .lb{position:relative;display:flex;align-items:center;justify-content:center;height:48px;margin-right:2px;padding:0 21px;box-sizing:border-box;background:var(--f-blu);border:var(--f-b);font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;transition:background-color .15s,color .15s}
+.g-mis .mi .fx{position:absolute;left:0;top:46px;min-width:140px;box-sizing:border-box;padding:8px 13px 7px;background:var(--f-lime);border:var(--f-b);box-shadow:2px 2px 0 #000;font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .15s,transform .2s var(--f-ease)}
+.g-mis .mi:not(.fatto):hover .lb,.g-mis .mi:not(.fatto):focus-visible .lb{background:#000;color:#fff;min-width:140px;justify-content:flex-start}
+.g-mis .mi:not(.fatto):hover .fx,.g-mis .mi:not(.fatto):focus-visible .fx{opacity:1;transform:none}
+.g-mis .mi.fatto{cursor:default}.g-mis .mi.fatto .lb{background:var(--f-grigio1,#E5E5E5);color:#000}
+.g-mis .mi{animation:miIn .35s var(--f-ease) backwards;animation-delay:.6s}
+@keyframes miIn{from{opacity:0;transform:translateY(8px)}}
+.g-mis .avviso{left:50%;top:150px;transform:translateX(-50%);padding:10px 15px;background:rgba(0,0,0,.75);font:700 18px/22px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .3s}
+.g-mis .avviso.on{opacity:1}
+/* dialogo: targhetta nera con il nome + box bianco (Figma: Box_Dialogo) */
+.g-mis .dlg{left:50%;bottom:62px;width:1640px;margin-left:-820px;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .35s,transform .5s var(--f-ease)}
+.g-mis .dlg.on{opacity:1;transform:none;pointer-events:auto}
+.g-mis .dlg .busto{position:absolute;left:34px;top:-443px;width:512px;height:541px;pointer-events:none}
+.g-mis .dlg .busto img{position:absolute}
+.g-mis .dlg .busto .o{left:8.5px;top:8.86px;width:504px;height:531px}
+.g-mis .dlg .busto .p{left:0;top:0;width:512px;height:541px}
+.g-mis .dlg .nm{position:relative;display:inline-flex;flex-direction:column;padding:11px 26px 15px;background:#000}
+.g-mis .dlg .nm b{font:400 41px/normal var(--f-pixel);color:#fff}
+.g-mis .dlg .nm small{font:500 16px/19px var(--f-sans);color:#C6FF34}
+.g-mis .dlg .bx{position:relative;width:1640px;height:268px}
+.g-mis .dlg .bx::before{content:"";position:absolute;left:4px;top:3px;width:1636px;height:265px;background:#000}
+.g-mis .dlg .bx .in{position:absolute;left:0;top:0;width:1636px;height:265px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;border:var(--f-b)}
+.g-mis .dlg .tx{width:1436px;font:400 36px/41px var(--f-sans);color:#000}
+.g-mis .dlg .tx strong{display:block;font-weight:700}
+.g-mis .dlg .av{left:1536px;top:165px}
+/* video finale (Figma: MISSIONE - Video Finale): se non c'è il file video, le foto si muovono come un video */
+.g-mis .mvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.g-mis .vbg{left:-214.8px;top:-37px;width:2703px;height:1352px;object-fit:cover}
+.g-mis .vdim{left:-214.8px;top:-37px;width:2703px;height:1352px;background:rgba(0,0,0,.15)}
+.g-mis .ft{box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.g-mis .ft img{display:block;width:100%;height:100%;object-fit:cover}
+.g-mis .f1{left:-213.2px;top:538px;width:1127.3px;height:630.8px;--r:-8.24deg}
+.g-mis .f2{left:353.2px;top:-190.2px;width:1412.4px;height:1059.3px;--r:1.21deg}
+.g-mis .f3{left:1160.1px;top:686.5px;width:858.1px;height:602px;--r:9.93deg;overflow:hidden}
+.g-mis .f3 img{width:135.81%;height:145.18%;max-width:none;margin:-36.2% 0 0 -16.3%}
+.g-mis .mvid.gira .ft{animation:ftIn .9s var(--f-ease) backwards,ftDrift 12s ease-out backwards}
+.g-mis .ft{transform:rotate(var(--r))}
+.g-mis .mvid.gira .f1{animation-delay:.2s,.2s}.g-mis .mvid.gira .f2{animation-delay:1.6s,1.6s}.g-mis .mvid.gira .f3{animation-delay:3.2s,3.2s}
+@keyframes ftIn{from{opacity:0;transform:rotate(calc(var(--r) - 6deg)) translateY(60px) scale(1.08)}}
+@keyframes ftDrift{from{translate:0 0}to{translate:-14px -10px}}
+.g-mis .cap{left:50%;bottom:62px;transform:translateX(-50%);padding:10px 15px;background:rgba(0,0,0,.65);font:700 36px/41px var(--f-sans);color:#fff;white-space:nowrap;opacity:0;transition:opacity .35s}
+.g-mis .mvid.cap-on .cap{opacity:1}
+.g-mis .mvid .av{right:59px;bottom:59px}
+.g-mis .mvid .bar{left:0;bottom:0;height:6px;width:100%;background:rgba(255,255,255,.25);zoom:1!important}
+.g-mis .mvid .bar i{display:block;height:100%;width:0;background:var(--f-lime)}
+.g-mis .mvid.gira .bar i{animation:vbar var(--dur,12s) linear forwards}
+@keyframes vbar{to{width:100%}}
+@keyframes okIn{from{opacity:0;transform:translateY(24px)}}
+body.g-in-miss .app .timeline,body.g-in-miss #tray,body.g-in-miss #lPins,body.g-in-miss .fuori,body.g-in-miss .fbox{visibility:hidden}
+/* scheda nuova (Figma: MAPPA GIOCO - missione): Luca alzata con il bollino NEW */
+body #tray .gcard.nuovo{overflow:visible}
+body #tray .gcard.nuovo.alzata{transform:none}
+body #tray .gcard.nuovo.alzata .fc-low{opacity:1!important}
+.fc-new{position:absolute;right:-18px;top:-18px;z-index:5;width:60px;height:60px;animation:newIn .6s var(--f-ease) backwards}
+.fc-new::before{content:"";position:absolute;left:1px;top:1px;width:59px;height:59px;border-radius:50%!important;background:#000}
+.fc-new::after{content:"";position:absolute;left:0;top:0;width:59px;height:59px;box-sizing:border-box;border-radius:50%!important;background:var(--f-lime);border:var(--f-b)}
+.fc-new b{position:absolute;z-index:1;left:0;width:59px;top:20px;text-align:center;font:700 19px/19px var(--f-mono);color:#000}
+@keyframes newIn{from{transform:scale(0) rotate(-40deg)}}
+@media (prefers-reduced-motion:reduce){.g-mis *,.g-info{animation:none!important;transition:none!important}}
+.g-mis img{max-width:none}   /* le immagini delle scene sono più larghe dello schermo, come nel Figma */
+.g-mis .dlg .av{position:absolute}
+.g-mis .box .bars>span,.g-mis .box .bar{display:block}
+
+/* ---------- movimento GSAP: le scene della missione entrano con una spinta della camera (--z) ---------- */
+.g-mis .st{transform:translateX(-50%) scale(calc(var(--sk,1) * var(--z,1)))}
+.g-mis.gs .mvid.gira .ft{animation:none}
+.g-mis.gs .mi{animation:none}
+
+/* intro: il titolo e il tasto entrano con il CSS, sempre visibili alla fine */
+
+.inv-tab:disabled{color:#8a8a8a}
+
+/* ---------- MISSIONE: fine missione, rimandi, inventario con i documenti nuovi (Figma: MISSIONE - Fine missione / Rimandi, MAPPA GIOCO - Rimando inventario) ---------- */
+.g-mis .es2.finita .mi{pointer-events:none}
+.g-mis .es2.finita .mi .lb{background:var(--f-grigio1,#E5E5E5);color:#000;min-width:0;justify-content:center}
+.g-mis .es2.finita .mi .fx{display:none}
+.g-mis .es2 .ui>.box,.g-mis .es2 .ui>.cnt{transition:opacity .28s}
+.g-mis .es2.finita .ui>.box,.g-mis .es2.finita .ui>.cnt{opacity:0}
+/* mentre parla qualcuno il box con le barre di Paolo scende via (torna quando il dialogo si chiude) */
+.g-mis .sc .ui>.box{transition:opacity .35s,transform .5s var(--f-ease)}
+.g-mis:has(.dlg.on) .sc .ui>.box{opacity:0;transform:translateY(40px);pointer-events:none}
+.g-mis .fmw{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-mis .fmw.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+.g-mis .fmf{position:relative;width:1920px;height:1247px;zoom:var(--mk,1);pointer-events:none}
+.g-mis .fmf>*{position:absolute;pointer-events:auto}
+.g-mis .fm-sh{left:425px;top:253px;width:1072px;height:743px;background:#000;border-radius:var(--f-r)!important}
+.g-mis .fm-bx{left:423px;top:251px;width:1072px;height:743px;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis .fm-cl{left:426px;top:159px;width:1066px;height:877px;overflow:hidden;pointer-events:none}
+.g-mis .fm-ph{position:absolute;overflow:hidden;transform:rotate(var(--r));box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.g-mis .fm-ph img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.g-mis .fm-ph[style*="border-radius"]{border-radius:6px!important}
+.g-mis .fm-ph.ns{box-shadow:none}
+.g-mis .fm-ph.sf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:27px;background:linear-gradient(rgba(255,255,255,0) 34%,#fff)}
+.g-mis .fm-cnt{left:908px;top:593px;width:102px;height:60px}
+.g-mis .fm-cnt::before{content:"";position:absolute;left:2px;right:0;top:2px;bottom:0;background:#000;border-radius:var(--f-r)!important}
+.g-mis .fm-cnt span{position:absolute;left:0;top:0;width:99px;height:58px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--f-blu);border:var(--f-b);border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);color:#fff}
+.g-mis .fm-tit{margin:0;left:423px;top:742px;width:1072px;text-align:center;font:700 36px/41px var(--f-sans);color:#000;text-transform:uppercase;white-space:nowrap}
+.g-mis .fm-tag{margin:0;left:802px;top:798px;width:315px;box-sizing:border-box;padding:11px 26px 15px;background:#000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;text-align:center}
+.g-mis .fm-av{left:1409px;top:911px}
+.g-mis .av.rosso::after{background:var(--f-blu)}
+.g-mis .av.rosso:hover::after{background:#0044D6}
+/* rimandi: sopra l'ultimo fotogramma del video, due tasti al centro */
+.g-mis .rim{z-index:2;display:grid;place-items:center;background:rgba(0,0,0,.5)}
+.g-mis:has(.rim.on) .mvid .ui{visibility:hidden}
+.g-mis .rim-b{display:flex;gap:20px;align-items:flex-start;zoom:var(--mk,1)}
+.g-mis .rb{position:relative;height:56px;padding:0 26px;border:1.5px solid #000;box-shadow:0 0 0 #000;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .2s,box-shadow .2s,translate .2s}
+.g-mis .rb{box-shadow:2px 2.5px 0 #000;transition:background-color .25s,color .25s}
+.g-mis .rb.gioco,.g-mis.m3 .rb.gioco{background:var(--f-blu);color:#fff}
+.g-mis .rb.vedi,.g-mis.m3 .rb.vedi{background:var(--f-grigio1,#E5E5E5);color:#000}
+.g-mis .rb.vedi:hover,.g-mis .rb.vedi:focus-visible{background:var(--f-blu);color:#fff;outline:none}
+.g-mis .rb:active{box-shadow:0 0 0 #000;translate:1px 1px}
+.g-mis .rim-b:has(.vedi:hover) .rb.gioco,.g-mis .rim-b:has(.vedi:focus-visible) .rb.gioco{background:var(--f-grigio1,#E5E5E5);color:#000}
+/* mappa durante la chiamata: box del Corriere e dato del Piano Garibaldi restano finché non si apre la missione */
+.fbox.miss-ann{animation:fbIn .35s var(--f-ease)}
+.mtag.miss-ann{transition:opacity .28s}
+.mtag.miss-ann.out{opacity:0}
+/* inventario: bollino NEW sugli oggetti appena raccolti, linguette bloccate con il lucchetto */
+.inv-new{position:absolute;right:-12px;top:-14px;z-index:3;width:60px;height:60px;pointer-events:none;animation:newIn .6s var(--f-ease) backwards;transition:transform .3s var(--f-ease),opacity .3s}
+.inv-new::before{content:"";position:absolute;left:1px;top:1px;width:59px;height:59px;border-radius:50%!important;background:#000}
+.inv-new::after{content:"";position:absolute;left:0;top:0;width:59px;height:59px;box-sizing:border-box;border-radius:50%!important;background:var(--f-lime);border:var(--f-b)}
+.inv-new b{position:absolute;z-index:1;left:0;width:59px;top:20px;text-align:center;font:700 19px/19px var(--f-mono);color:#000}
+.inv-new.via{transform:scale(0);opacity:0}
+.inv-grid{top:428px;width:728px;padding:14px 18px 40px 0}   /* spazio per i bollini NEW sopra e a destra degli oggetti */
+.inv-tab:disabled{justify-content:center;cursor:default}
+.inv-tab .lk{display:grid;place-items:center;width:59px;height:59px;border-radius:50%!important;background:var(--f-grigio1,#E5E5E5)}
+.inv-tab .lk img{width:35px;height:35px}
+
+/* ---------- ARCHIVIO (Figma: MAPPA GIOCO - archivio Empty / Full / scroll, dettaglio fonte, default 2040-2044) ---------- */
+/* chiusura blu con la X bianca (Figma: MISSIONE - Rimando inventario); nella vista ingrandita la X resta nascosta */
+.inv-x img{filter:brightness(0) invert(1)}
+/* tasto "apri il documento": grigio, a sinistra delle etichette di data e fonte (x 1072, y 826) */
+.inv-st>.inv-link{left:1618px;top:826px;z-index:3;transition:top .55s var(--f-ease),opacity .3s}
+.inv-link::after{background:var(--f-grigio1)}
+.inv-link:hover::after{background:#fff}
+.inv-link img{left:13.16px;top:12.46px;width:32.838px;height:32.838px}
+/* linguette dei personaggi bloccati: grigio 2 con bordo e ombra #262626, cerchio col lucchetto in alto (Scheda Personaggio / Stato) */
+.inv-tab:disabled{align-items:flex-start;padding:21.5px 0 0;border-color:#262626;box-shadow:2px 2px 0 #262626}
+.inv-tab:disabled:hover{background:#C8C8C8;transform:none}
+/* etichetta anno - tipo: sopra l'oggetto indicato (o quello scelto), fuori dalla griglia così non viene tagliata */
+.inv-tipf{z-index:6;left:0;top:0;display:flex;align-items:center;height:31.746px;padding:1.27px 12.699px;box-sizing:border-box;border-radius:var(--f-r)!important;background:rgba(0,0,0,.7);
+  font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.inv-tipf.on{opacity:1}
+.inv-slot .tip{display:none}
+/* effetti uno accanto all'altro */
+.inv-txt .fx{display:flex;flex-wrap:wrap;gap:4px 15px}
+/* fonte web (articolo): screenshot della pagina inclinato di 2°, angoli tondi, sfuma in fondo */
+.doc.web{background:#fff;border-radius:var(--f-r)!important}
+.doc.web img{display:block;width:100%;height:auto}
+.doc.web::after{content:"";position:absolute;left:0;right:0;bottom:0;height:69px;background:linear-gradient(rgba(255,255,255,0) 34%,#fff);pointer-events:none}
+.inv-det .doc.web{width:633px;height:444.6px;transform:translate(20px,11px) rotate(2deg)}
+.inv-det.cambia .doc.web{transform:translate(20px,25px) rotate(4deg) scale(.97)}
+.inv-zoom .box .doc.web{width:1270px;height:822px;transform:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.inv-zoom .box .doc.web::after{display:none}
+/* flip immagine: davanti il disegno, dietro la foto vera; si gira passandoci sopra (o con un clic / Invio) */
+.doc.flip{background:none;overflow:visible;box-shadow:none!important;cursor:pointer;perspective:1800px;outline:0}
+.doc.flip .giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--f-ease)}
+.doc.flip .fc{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;box-shadow:0 4px 37.7px 11px rgba(0,0,0,.25)}
+.doc.flip .fc img{display:block;width:100%;height:100%;object-fit:cover}
+.doc.flip .fr{border:var(--f-b);box-sizing:border-box}
+.doc.flip .bk{transform:rotateY(180deg)}
+.doc.flip.girata .giro{transform:rotateY(180deg)}
+@media (hover:hover){.doc.flip:hover .giro{transform:rotateY(180deg)}.doc.flip.girata:hover .giro{transform:none}}
+.doc.flip:focus-visible .fr{outline:2.5px solid var(--f-blu);outline-offset:4px}
+.inv-zoom .box .doc.flip{width:1290px;height:860px;transform:none}
+/* testo lungo: con la rotella (o un clic sul testo) il documento si rimpicciolisce e il testo sale e si legge tutto (Figma: archivio scroll) */
+.inv-det{transition:transform .55s var(--f-ease)}
+.inv-st.aperto .inv-det{transform:translate(8.4px,-103.9px) scale(.4613)}
+.inv-txt{transition:opacity .3s,transform .45s var(--f-ease),top .55s var(--f-ease)}
+.inv-st.aperto .inv-txt,.inv-st.aperto>.inv-link{top:634px}
+.inv-txt .body{transition:max-height .55s var(--f-ease)}
+.inv-txt .body.cut{cursor:pointer}
+.inv-st.aperto .inv-txt .body{max-height:470px!important;overflow-y:auto;scrollbar-width:none;cursor:auto}
+.inv-st.aperto .inv-txt .body::-webkit-scrollbar{display:none}
+.inv-txt .body::after{transition:opacity .3s}
+.inv-st.aperto .inv-txt .body::after{opacity:0}
+@media (prefers-reduced-motion:reduce){.inv-det,.doc.flip .giro,.inv-st>.inv-link{transition:none!important}}
+
+/* INVENTARIO A TUTTA LARGHEZZA (Figma 146:12354): tavola agganciata in alto, larga quanto lo schermo, alta fino al fondo */
+.inv-st{top:0;height:var(--ih,1247px);transform-origin:50% 0;transform:translateX(-50%) scale(var(--ik,.5))}
+.inv:not(.on) .inv-st{transform:translate(-50%,40px) scale(var(--ik,.5))}
+.inv-pt{top:auto;bottom:-6.2px}
+.inv-det,.inv-txt,.inv-st>.inv-link{translate:0 calc(var(--idy,0px) * -1)}   /* schermi bassi: immagine e testo salgono quanto serve per vedere anche gli effetti */
+/* camminata: le gambe sono due copie ritagliate dell'immagine (sinistra / destra sotto le mani) che si alzano a turno; il busto, sopra, copre l'attacco */
+.g-scen .gamba{left:1521.5px;top:825px;width:123.84px;height:318.22px;transform:scaleX(-1);visibility:hidden;pointer-events:none}
+.g-scen .gamba.gs{clip-path:polygon(0 69%,52% 69%,52% 100%,0 100%)}
+.g-scen .gamba.gd{clip-path:polygon(52% 69%,100% 69%,100% 100%,52% 100%)}
+.g-scen .st.cammina .gamba{visibility:visible;animation:gPasso .628s linear infinite}
+.g-scen .st.cammina .gamba.gd{animation-delay:-.314s}
+.g-scen .st.cammina .fig{clip-path:inset(0 0 28% 0)}
+@keyframes gPasso{0%,50%,100%{transform:scaleX(-1) translateY(0)}25%{transform:scaleX(-1) translateY(-8px);animation-timing-function:ease-in}0%,50%{animation-timing-function:ease-out}}
+@media (prefers-reduced-motion:reduce){.g-scen .st.cammina .gamba{animation:none}}
+/* tasto ARCHIVIO in alto a destra della scheda, sulla riga del nome (mappa, missione, scenario) */
+body #tray .gcard .fc-head{position:relative;padding-right:66px}
+.g-mis .box .bd>div:first-child,.g-scen .box .bd>div:first-child{position:relative;padding-right:66px}
+body #tray .gcard .fc-head>.fc-inv,.g-mis .box .bd .fc-inv,.g-scen .box .bd .fc-inv{position:absolute;right:-8px;top:50%;margin-top:-30px;width:60px;height:60px;cursor:pointer;z-index:2;border-radius:50%!important;outline:0}
+body #tray .gcard .fc-head>.fc-inv>img{position:absolute;left:13px;top:12px;width:32.838px;height:32.838px;z-index:1}
+body #tray .gcard.off .fc-inv{display:none}
+/* tasto inventario: compare solo passando sul box del personaggio (sempre visibile su touch) */
+@media (hover:hover){
+body #tray .gcard .fc-inv,.g-mis .box .fc-inv,.g-scen .box .fc-inv{opacity:0;transform:scale(.85);pointer-events:none;transition:opacity .2s,transform .3s var(--f-ease)}
+body #tray .gcard:hover .fc-inv,body #tray .gcard:focus-within .fc-inv,.g-mis .box:hover .fc-inv,.g-mis .box:focus-within .fc-inv,.g-scen .box:hover .fc-inv,.g-scen .box:focus-within .fc-inv{opacity:1;transform:none;pointer-events:auto}
+}
+/* ---------- SCELTA (Figma: MAPPA GIOCO - scelta, button_Avviso News-SCELTA): velo nero 50% sulla mappa, box largo 359 con due tasti ---------- */
+.g-velo{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.5);pointer-events:auto;animation:veloIn .32s var(--f-ease)}
+.g-velo.out{animation:veloOut .4s ease-in forwards}
+@keyframes veloIn{from{opacity:0}}@keyframes veloOut{to{opacity:0}}
+.fbox.scelta{width:376px;cursor:default;z-index:5}
+.fbox.scelta .fb-box{width:359px;gap:0}
+.fbox.scelta .fb-txt{margin-top:23px}
+.fbox.scelta .f-av{left:316px;top:3px}
+
+.fb-sc{display:flex;gap:20px;margin-top:30px}
+.fb-sc button{position:relative;height:48px;padding:0 21px;background:var(--f-grigio1,#E5E5E5);border:var(--f-b);border-radius:0!important;font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  box-shadow:0 0 0 #000;transition:background-color .15s,box-shadow .15s,transform .15s var(--f-ease)}
+.fb-sc button:hover,.fb-sc button:focus-visible{background:var(--f-blu);color:#fff;box-shadow:2px 2px 0 #000;transform:translate(-1px,-1px);outline:0}
+.fb-sc button:active{box-shadow:0 0 0 #000;transform:none}
+body.g-scelta .fuori,body.g-scelta .fbox:not(.scelta){visibility:hidden}
+.fb-box>div:first-child{display:flex;flex-direction:column}   /* la targhetta nera resta larga quanto la parola, come nel Figma */
+/* ---------- INVENTARIO: clic sull'immagine = vista ingrandita; il tasto apre la fonte ---------- */
+.inv-det .doc{cursor:zoom-in}
+/* ---------- SCENARIO PASSIVO: icona inventario sempre visibile, oggetti con hover, raccolta che vola nell'icona ---------- */
+.g-scen .ogg{transition:transform .3s var(--f-ease),filter .3s}
+.g-scen .ogg:hover,.g-scen .ogg:focus-visible{transform:translateY(-8px) scale(1.08);filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
+.g-scen .ogg.preso.subito{transition:none;opacity:0;pointer-events:none}
+.g-vola{position:fixed;z-index:3000;pointer-events:none;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.g-scen .box .bar i,.g-mis .box .bar i{background:#000}
+.inv-st>.inv-link::before,.inv-st>.inv-link::after{border-radius:50%!important}   /* bottone fonte: cerchio grigio come nel Figma (archivio scroll) */
+.inv-st>.inv-link:focus-visible{border-radius:50%!important}
+
+/* ---------- INTRO DEL GIOCO: gli stessi box dell'apertura del sito (riquadro lime con il titolo + box bianco), poi il tasto blu ---------- */
+.g-intro{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:transparent;transition:opacity .32s var(--f-ease),visibility 0s .32s}
+.g-intro.via{opacity:0;visibility:hidden}
+.g-intro.attesa .ap-comp>*{opacity:0}
+/* stesse misure dell'apertura del sito (index.html: .apertura, .ap-comp, .ap-titolo, .ap-frase, .ap-cta-intro) */
+.g-intro .gi{--kc:min(calc(58vw / 1307),calc(100vh * .52 / 690));--k:var(--kc);--t:calc(var(--k) * .78);display:flex;flex-direction:column;align-items:center;gap:calc(48 * var(--k))}
+.g-intro .ap-comp{position:relative;width:calc(452 * var(--t) + 855 * var(--k));height:calc(485 * var(--t) + 252 * var(--k))}
+.g-intro .ap-titolo{position:absolute;left:0;top:0;width:calc(1193 * var(--t));height:calc(544 * var(--t));box-sizing:border-box;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:calc(20 * var(--t));
+  background:var(--f-lime);border:calc(4 * var(--k)) solid #000;box-shadow:calc(5 * var(--k)) calc(6 * var(--k)) 0 #000;
+  font:400 calc(230 * var(--t))/calc(192 * var(--t)) var(--f-pixel);text-transform:uppercase;text-align:center;color:#000;white-space:nowrap}
+.g-intro .ap-titolo>span{display:block}
+.g-intro .ap-frase{position:absolute;left:calc(452 * var(--t));top:calc(485 * var(--t));width:calc(849 * var(--k));height:calc(199 * var(--k));box-sizing:border-box;margin:0;display:flex;align-items:center;padding:0 calc(60 * var(--k)) 0 calc(88 * var(--k));
+  background:#fff;border:calc(4 * var(--k)) solid #000;box-shadow:calc(6 * var(--k)) calc(6 * var(--k)) 0 #000;
+  font:500 calc(34 * var(--k))/calc(36 * var(--k)) var(--f-sans);color:#000;white-space:nowrap}
+.g-intro .ap-frase b{font-weight:700}
+.g-intro .go{position:absolute;z-index:2;left:calc(452 * var(--t) - 85 * var(--k));top:calc(485 * var(--t) + 180 * var(--k));line-height:1;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:15px;box-sizing:border-box;width:max(230px,calc(350 * var(--kc)));height:max(46px,calc(72 * var(--kc)));padding:0 calc(22 * var(--kc)) 0 calc(27 * var(--kc));
+  background:var(--f-blu);color:#fff;border:1.7px solid #000;border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;
+  font:700 max(14px,calc(22 * var(--kc)))/1 var(--f-mono);text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:transform .15s var(--f-ease),box-shadow .15s var(--f-ease)}
+.g-intro .go img{width:max(18px,calc(26 * var(--kc)));height:max(18px,calc(26 * var(--kc)));flex:none;transition:transform .2s var(--f-ease)}
+.g-intro .go:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}.g-intro .go:hover img{transform:translateX(4px)}
+.g-intro .go:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #000}
+.g-intro .go:focus{outline:0}.g-intro .go:focus-visible{outline:2px solid #000;outline-offset:3px}
+.g-intro .gi>*{transition:transform .6s var(--f-ease),opacity .3s}
+.g-intro.via .gi>*{transform:translateY(-24px);opacity:0}
+@media (max-width:820px){
+  .g-intro .gi{--k:calc((100vw - 32px) / 1307);width:calc(100vw - 32px)}
+  .g-intro .ap-comp{height:auto;width:100%;display:flex;flex-direction:column;align-items:flex-end}
+  .g-intro .ap-titolo{position:relative;width:calc(100% - 6px);height:auto;padding:18px 8px 22px;font-size:clamp(36px,12vw,64px);line-height:.84;border-width:2px;box-shadow:4px 5px 0 #000}
+  .g-intro .ap-frase{position:relative;left:auto;top:auto;width:88%;height:auto;margin-top:-18px;padding:16px 18px;font-size:16px;line-height:1.3;border-width:2px;box-shadow:4px 4px 0 #000;white-space:normal}
+  .g-intro .ap-frase br{display:none}
+  .g-intro .go{position:relative;left:auto;top:auto;align-self:flex-start;margin-top:-10px;width:auto;height:50px;padding:0 17px 0 21px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){.g-intro *{animation:none!important;transition:none!important}}
+/* ---------- MISSIONE: scena del dialogo (Figma: INTERAZIONE - dialogo / positivo / negativo), frame 1920 × 1247 ---------- */
+.g-mis .dsc{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-mis .dsc.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+.g-mis .dsc .st{background:#F5F5F5}
+.g-mis .dsc .bg{left:-158px;top:0;width:2233px;height:1247px;object-fit:cover}
+.g-mis .dsc[data-sc="rovine"] .bg{left:0;top:-64px;width:1920px;height:1434px}
+.g-mis .dsc .vel{left:0;top:0;width:1920px;height:1247px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5));backdrop-filter:blur(1.09px)}
+.g-mis .dsc .sh-t{left:0;top:0;width:1920px;height:136px;opacity:.4}
+.g-mis .dsc .st>span:not(.vel){left:0;top:0;width:1920px;height:1247px;pointer-events:none}
+.g-mis .dsc .st>span img{position:absolute;transition:opacity .35s}
+/* Paolo (sinistra): quando parla ha l'ombra, quando ascolta il fondo bianco e il disegno al 40% */
+.g-mis .dsc .pp .fo-o{left:184px;top:391px;width:504px;height:531px}
+.g-mis .dsc .pp .fo-b,.g-mis .dsc .pp .fi{left:174.47px;top:382px;width:512.07px;height:540.86px}
+.g-mis .dsc[data-parla="paolo"] .pp .fo-b,.g-mis .dsc[data-parla="altro"] .pp .fo-o{opacity:0}
+.g-mis .dsc[data-parla="altro"] .pp .fi{opacity:.4}
+/* Armido (destra) */
+.g-mis .dsc .ar .fo{left:1243px;top:343px;width:502px;height:589px}
+.g-mis .dsc .ar .fi{left:1241px;top:342px;width:500px;height:587px}
+.g-mis .dsc .pp .fo-b,.g-mis .dsc[data-parla="paolo"] :is(.ar,.fr) .fo{filter:brightness(0) invert(1)}   /* stessa sagoma: nera sotto chi parla, bianca sotto chi ascolta */
+.g-mis .dsc[data-parla="paolo"] .ar .fi{opacity:.4}
+/* Francesco (destra) */
+.g-mis .dsc .fr .fo{left:1189px;top:385px;width:523px;height:553px}
+.g-mis .dsc .fr .fi{left:1186px;top:383px;width:523px;height:553px}
+.g-mis .dsc[data-parla="paolo"] .fr .fi{opacity:.4}
+.g-mis .dsc .ar,.g-mis .dsc .fr{display:none}
+.g-mis .dsc[data-chi="armido"] .ar,.g-mis .dsc[data-chi="francesco"] .fr{display:block}
+/* Volontario ed Ex artigiano: le figure intere della scena, ingrandite e tagliate all'altezza dei busti degli altri */
+.g-mis .dsc .st>span.fgd{height:930px;overflow:hidden;display:none}
+.g-mis .dsc[data-chi="volontario"] .st>span.vo,.g-mis .dsc[data-chi="artigiano"] .st>span.ea{display:block}
+.g-mis .dsc .fgd img{left:1140px;top:190px;width:640px;height:auto}
+.g-mis .dsc .fgd .fo{translate:5px 3px;filter:brightness(0)}
+.g-mis .dsc[data-parla="paolo"] .fgd .fo{translate:0 0;filter:brightness(0) invert(1)}
+.g-mis .dsc[data-parla="paolo"] .fgd .fi{opacity:.4}
+/* il box del dialogo: targhetta dalla parte di chi parla */
+.g-mis .dlg.dx{display:flex;flex-direction:column;align-items:flex-end}
+.g-mis .dlg.dx .nm{text-align:right}
+.g-mis .dlg .tx b{font-weight:700}
+.g-mis:has(.dsc.on) .sc .ui>*{opacity:0;pointer-events:none}
+
+/* ===== MISSIONE DI NICOLA, BOSCO VERTICALE (Figma DESIGN pag. 6, frame "M3 - …") ===== */
+.g-mis.m3 .bgc{overflow:hidden;pointer-events:none}
+.g-mis.m3 .bgc img{position:absolute;max-width:none}
+.g-mis.m3 .om3{width:126.6px;height:85.1px;display:flex;align-items:center;justify-content:center;mix-blend-mode:multiply;pointer-events:none}
+.g-mis.m3 .om3 img{width:115.8px;height:57.1px;transform:rotate(-165deg)}
+.g-mis.m3 .mi .fx.vuoto{display:none}
+.g-mis.m3 .mi:not(.fatto):hover .lb:has(+.fx.vuoto),.g-mis.m3 .mi:not(.fatto):focus-visible .lb:has(+.fx.vuoto){min-width:0;justify-content:center}
+/* X grigia (Figma: button comando Chiudi, grigio) */
+.g-mis:is(.m3,.m1,.m5) .xg{right:60px;top:38px;width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer;transition:opacity .3s}
+.g-mis:is(.m3,.m1,.m5) .xg::before,.g-mis:is(.m3,.m1,.m5) .xg::after{content:"";position:absolute;box-sizing:border-box;width:59px;height:59px;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .xg::before{left:1px;top:.5px;background:#000}
+.g-mis:is(.m3,.m1,.m5) .xg::after{left:0;top:-.5px;background:var(--f-grigio1,#E5E5E5);transition:background-color .2s,transform .2s var(--f-ease)}
+.g-mis:is(.m3,.m1,.m5) .xg:hover::after{background:#fff}.g-mis:is(.m3,.m1,.m5) .xg:active::after{transform:translate(1px,1px)}
+.g-mis:is(.m3,.m1,.m5) .xg img{position:absolute;z-index:1;left:10px;top:9.5px;width:40px;height:40px;transform:rotate(45deg)}
+.g-mis:is(.m3,.m1,.m5) .rivela .st,.g-mis.m3 .foglie .st{user-select:none;-webkit-user-select:none}
+.g-mis.m3 img{-webkit-user-drag:none}
+.g-mis:is(.m3,.m1,.m5) .istr{left:60px;top:60px;width:673px;box-sizing:border-box;padding:11px 26px 15px;background:#000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase}
+/* volantino */
+.g-mis.m3 .poster{left:547px;top:161px;width:778px;height:994px;transform:rotate(-2.33deg);box-shadow:0 18px 33.2px rgba(0,0,0,.19)}
+.g-mis.m3 .poster img{display:block;width:100%;height:100%;object-fit:cover}
+.g-mis.m3 .scotch{width:190px;height:auto;opacity:.9}
+.g-mis.m3 .scotch.s1{left:610px;top:120px;transform:rotate(-38deg)}
+.g-mis.m3 .scotch.s2{left:1150px;top:1080px;transform:rotate(-38deg)}
+/* foto da rivelare */
+.g-mis:is(.m3,.m1,.m5) .rivela .st{cursor:none;touch-action:none}
+.g-mis:is(.m3,.m1,.m5) .rivela .cornice{border:1.5px solid #000;box-sizing:border-box;pointer-events:none}
+.g-mis:is(.m3,.m1,.m5) .rivela .foto{overflow:hidden;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:box-shadow .5s}
+.g-mis:is(.m3,.m1,.m5) .rivela .foto img{position:absolute;max-width:none}
+.g-mis:is(.m3,.m1,.m5) .rivela .cerchio{left:0;top:0;width:250px;height:250px;pointer-events:none;opacity:0;transition:opacity .2s}
+.g-mis:is(.m3,.m1,.m5) .rivela.cur:not(.vista) .cerchio{opacity:1}
+.g-mis:is(.m3,.m1,.m5) .rivela .velo-f{left:-10px;top:-10px;width:1940px;height:1267px;opacity:0;transition:opacity .32s;pointer-events:none}
+.g-mis:is(.m3,.m1,.m5) .rivela .velo-f img{width:100%;height:100%}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .velo-f{opacity:1}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .foto{box-shadow:8px 8px 0 #000;border:1.5px solid #000;box-sizing:border-box}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .st{cursor:default}
+.g-mis:is(.m3,.m1,.m5) .rivela .xg,.g-mis.m3 .foglie .xg{opacity:0;pointer-events:none}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .xg,.g-mis.m3 .foglie.pulito .xg{opacity:1;pointer-events:auto}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .istr,.g-mis.m3 .foglie.pulito .istr{opacity:0}
+.g-mis:is(.m3,.m1,.m5) .istr{transition:opacity .28s}
+/* ascensore */
+.g-mis.m3 .disp{left:1587.5px;top:290px;width:200px;text-align:center;font:700 75px/97px var(--f-mono);color:#fff}
+.g-mis.m3 .kpad{left:1566px;top:534px;display:grid;grid-template-columns:repeat(4,52px);gap:12px}
+.g-mis.m3 .kp{position:static;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:var(--f-r)!important;width:52px;height:52px;padding:0;background:#fff;border:1.5px solid #000;font:700 23px/25px var(--f-mono);color:#000;cursor:default}
+.g-mis.m3 .kp.no{visibility:hidden}.g-mis.m3 .kp:is(.su,.qui){box-shadow:2px 2px 0 #000}
+.g-mis.m3 .fcs .kp:is(.su,.qui){background:var(--f-grigio1,#E5E5E5);color:#000}
+.g-mis.m3 .kp.su,.g-mis.m3 .kp.qui{background:var(--f-blu);color:#fff}
+.g-mis.m3 .kp.su{cursor:pointer;transition:background-color .2s,transform .15s}
+.g-mis.m3 .kp.su.pronto{box-shadow:0 0 0 5px var(--f-lime)}
+.g-mis.m3 .kp.su.premuto{background:var(--f-lime);color:#000}
+.g-mis.m3 .kp:not(.su){color:#9a9a9a;border-color:#9a9a9a;font-size:19px}   /* tutti i piani hanno il numero; si accendono solo il 10 e il 26 */
+.g-mis.m3 .sc.c .mi{transition:opacity .3s var(--f-ease)}
+.g-mis.m3 .sc.c.fermo .mi{opacity:0;pointer-events:none;animation:none}   /* i focus della vetrata compaiono arrivati al decimo piano */
+/* focus dal vetro: zoom sul parco, velo, ritaglio, scheda informazione */
+.g-mis.m3 .fcs .velo{left:-22px;top:-22px;width:1964px;height:1291px;pointer-events:none}
+.g-mis.m3 .icard{width:388px;z-index:2}
+.g-mis.m3 .icard .ic-sh{position:absolute;left:3px;top:3px;right:-3px;bottom:-3px;background:#000;border-radius:var(--f-r)!important}
+.g-mis.m3 .icard .ic-in{position:relative;box-sizing:border-box;padding:16px 16px 16px 20px;display:flex;flex-direction:column;gap:13px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis.m3 .icard .ic-tags{display:flex;flex-direction:column;align-items:flex-start}
+.g-mis.m3 .icard .t{display:inline-flex;align-items:center;height:31.75px;padding:0 12.7px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap}
+.g-mis.m3 .icard .t.rosso{background:var(--rosso,#EF233C)}
+.g-mis.m3 .icard h4{margin:0;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis.m3 .icard p{margin:0;font:500 16px/19px var(--f-sans);color:#1E1E1E}
+.g-mis.m3 .icard p b{font-weight:700}
+.g-mis.m3 .icard .ic-ph{position:static;display:block;width:353px;height:189px;margin-bottom:0;object-fit:cover}
+.g-mis.m3 .icard.cf .ic-in{padding:16px 17px 20px 16px}.g-mis.m3 .icard.cf h4{margin-top:-7px}
+.g-mis.m3 .icard .ic-av{position:absolute;left:347px;top:-20px;width:60px;height:60px}
+.g-mis.m3 .icard .ic-av::before{content:"";position:absolute;left:1px;top:1px;width:59px;height:59px;border-radius:50%!important;background:#000}
+.g-mis.m3 .icard .ic-av::after{content:"";position:absolute;left:0;top:0;width:59px;height:59px;box-sizing:border-box;border-radius:50%!important;background:var(--rosso,#EF233C);border:var(--f-b)}
+.g-mis.m3 .icard .ic-av img{position:absolute;z-index:1;left:12px;top:12px;width:34px;height:34px}
+.g-mis.m3 .icard .ic-pt{position:absolute;width:24px;height:37px;top:50%;margin-top:-18px}
+.g-mis.m3 .icard .ic-pt.dx{right:-22px}
+.g-mis.m3 .icard .ic-pt.sx{left:-22px}
+.g-mis.m3 .fcs.on .icard{animation:icIn .38s var(--f-ease) .35s backwards}
+@keyframes icIn{from{opacity:0;transform:translateY(20px)}}
+/* foglie */
+.g-mis.m3 .foglie .st{touch-action:none}
+.g-mis.m3 .secchio{left:1477.7px;top:744.3px;width:307.9px;height:448.1px;pointer-events:none}   /* ritaglio del secchio disegnato in missionebosco, nello stesso punto: resta acceso sopra il velo */
+.g-mis.m3 .omb-s{left:1482px;top:1091px;width:262px;height:79px;pointer-events:none}
+.g-mis.m3 .luce{left:1499px;top:877px;width:258px;height:41px;opacity:0;transition:opacity .2s;pointer-events:none}
+.g-mis.m3 .foglie.mira .luce{opacity:1}
+.g-mis.m3 .foglie .velo-r{left:-22px;top:-22px;width:1964px;height:1291px;opacity:0;pointer-events:none;transition:opacity .3s}
+.g-mis.m3 .foglie .icard.warn{opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .4s var(--f-ease),visibility 0s .28s}
+.g-mis.m3 .foglie:is(.allerta,.trascina) .velo-r{opacity:1}
+.g-mis.m3 .foglie.allerta .icard.warn{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .4s var(--f-ease)}
+/* foto da raccogliere nello scenario di Nicola, bordata di lime */
+.g-scen .ogg.g3{left:424px;top:805px;width:126px;height:83px;filter:drop-shadow(1.5px 0 0 #DDFA0E) drop-shadow(-1.5px 0 0 #DDFA0E) drop-shadow(0 1.5px 0 #DDFA0E) drop-shadow(0 -1.5px 0 #DDFA0E)}
+.g-scen .ogg.g3 .pic{left:0;top:0;width:126px;height:82px}
+/* scenario passivo di Nicola: via de Castillia, marzo 2020 (Figma: M3 - Scenario A) */
+.g-scen .st>.fum[hidden]{display:none}
+/* Nicola si sposta: una figura sfuma, l'altra compare */
+.g-mis.m3 .per3{transition:opacity .3s}
+.g-mis.m3 .per3>*{position:absolute}
+.g-mis.m3 .per3.via{opacity:0;pointer-events:none}
+/* approfondimento sulla foto rivelata (Figma: Foto A / Foto2): box bianco 625 px in basso a sinistra, sopra l'angolo della foto */
+.g-mis:is(.m3,.m1,.m5) .apf{left:141px;bottom:100px;width:625px;opacity:0;visibility:hidden;transform:translateY(28px);transition:opacity .35s,transform .6s var(--f-ease),visibility 0s .35s}
+.g-mis:is(.m3,.m1,.m5) .rivela.vista .apf{opacity:1;visibility:visible;transform:none;transition:opacity .28s .45s,transform .7s var(--f-ease) .45s}
+.g-mis:is(.m3,.m1,.m5) .ap-sh{position:absolute;left:4px;top:3px;right:-4px;bottom:-3px;background:#000;border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .ap-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:30px 28px 30px 30px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .ap-in .ti{padding:3px 10px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.g-mis:is(.m3,.m1,.m5) .ap-in h4{margin:0 0 23px;padding:6px 12px;background:var(--f-lime);font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis:is(.m3,.m1,.m5) .ap-in p{margin:0;font:500 16px/19px var(--f-sans);color:#1E1E1E}
+/* schermo della reception: pannello lime dentro la cornice, centrato nello schermo */
+.g-mis.m3 .tel .st{top:50%;bottom:auto;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(calc(max(var(--mk,1),var(--sk,1) * .81) * var(--z,1)))}   /* pannello sempre intero: lo sfondo è largo 2398 e copre comunque i lati */
+.g-mis.m3 .fa .st{top:50%;bottom:auto;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(calc(var(--sk,1) * var(--z,1)))}   /* scheda COIMA in alto: scena centrata, così non si taglia */
+.g-mis.m3 .tel .sh-b,.g-mis.m3 .tel .sh-t{left:-260px!important;width:2440px!important;max-width:none}
+.g-mis.m3 .tel .pan-b{left:703px;top:111px;width:514px;height:1035px;background:#DDFA0E;border-radius:26px!important}
+.g-mis.m3 .tel .pan{left:703px;top:129px;width:514px;height:995px;object-fit:cover}
+/* video finale: il sito della BAM scorre, la foto aerea ci cade sopra (Figma: Fine Missione) */
+.g-mis.m3 .mvid .vbg{left:-87px;top:-51px;width:2403px;height:1341px}
+.g-mis.m3 .mvid .f1{left:886px;top:146px;width:900px;height:2183px;--r:0deg;overflow:hidden}
+.g-mis.m3 .mvid .f1 img{height:auto}
+.g-mis.m3 .mvid .f2{left:227px;top:314px;width:930px;height:620px;--r:-17deg}
+.g-mis.m3 .mvid.gira .f1 img{animation:sitoSu 9s cubic-bezier(.45,0,.4,1) 3.2s forwards}
+@keyframes sitoSu{to{transform:translateY(-38%)}}
+/* rimandi: il parco sotto il velo nero al 50%; l'inventario è il tasto in evidenza */
+.g-mis.m3 .rim{background:none}
+.g-mis.m3 .rim-v{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.g-mis.m3 .rim-b{position:relative}
+/* m3: stessi colori delle altre missioni (Torna al gioco blu, Mostra inventario grigio) */
+/* dialoghi: sfondi e personaggi a destra */
+.g-mis.m3 .dsc .bgw{position:absolute;overflow:hidden}
+.g-mis.m3 .dsc .bgw .bg{position:absolute;max-width:none;object-fit:fill}
+.g-mis.m3 .dsc .ot{display:none}
+.g-mis.m3 .dsc[data-chi="vi"] .vi,.g-mis.m3 .dsc[data-chi="lo"] .lo,.g-mis.m3 .dsc[data-chi="ma"] .ma{display:block}
+.g-mis.m3 .dsc .pp .fo-b{left:211.5px;top:385px;width:438.3px;height:534.9px}
+.g-mis.m3 .dsc .vi .fo{left:1259px;top:341px;width:464px;height:587px}   /* sagoma e busto hanno lo stesso riquadro: spostata di 2 px si vedeva l’alone bianco */
+.g-mis.m3 .dsc .vi .fi{left:1259px;top:341px;width:464px;height:587px}
+.g-mis.m3 .dsc .lo .fo{left:1213.5px;top:384px;width:527px;height:537px}
+.g-mis.m3 .dsc .lo .fi{left:1212px;top:383px;width:530px;height:538.5px}
+.g-mis.m3 .dsc .ma .fo{left:1237px;top:393px;width:470.2px;height:531px}
+.g-mis.m3 .dsc .ma .fi{left:1235px;top:391px;width:474px;height:534.5px}
+.g-mis.m3 .dsc[data-parla="paolo"] .ot .fi{opacity:.4}
+.g-mis.m3 .dsc[data-parla="altro"] .ot .fo{opacity:1}
+.g-mis.m3 .dsc[data-parla="paolo"] .ot .fo{filter:brightness(0) invert(1)}   /* chi ascolta: sagoma bianca, disegno al 40% */
+/* fine missione (Figma: M3 - Fine Missione) */
+.g-mis.m3 .e .fmw{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
+.g-mis.m3 .e .fm3-velo{display:none}   /* il velo copre sempre tutto lo schermo, non solo la tavola */
+.g-mis.m3 .e.finita .mi{pointer-events:none}
+.g-mis.m3 .e.finita .mi .lb{background:var(--f-grigio1,#E5E5E5);color:#000}
+.g-mis.m3 .e.finita .mi .fx{display:none}
+.g-mis.m3 .e.finita .ui>.box,.g-mis.m3 .e.finita .ui>.cnt{opacity:0}
+.g-mis:is(.m3,.m1,.m5) .fm3-velo{left:-22px;top:-22px;width:1964px;height:1291px;pointer-events:none}
+.g-mis:is(.m3,.m1,.m5) .fm3-sh{left:609px;top:254px;width:708px;height:649px;background:#000;border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .fm3-bx{left:606px;top:251px;width:708px;height:649px;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .fm3-stelle{left:770.3px;top:346px;width:378.9px;height:194.8px}
+.g-mis:is(.m3,.m1,.m5) .fm3-tit{margin:0;left:606px;top:529px;width:708px;text-align:center;font:700 36px/41px var(--f-sans);color:#000;text-transform:uppercase;white-space:nowrap}
+.g-mis:is(.m3,.m1,.m5) .fm3-tag{margin:0;left:801px;top:585px;width:315px;box-sizing:border-box;padding:11px 26px 15px;background:#000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;text-align:center}
+.g-mis:is(.m3,.m1,.m5) .fm3-txt{left:771px;top:687px;width:378px;display:flex;flex-direction:column;gap:20px;text-align:center;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis:is(.m3,.m1,.m5) .fm3-txt p{margin:0}
+.g-mis:is(.m3,.m1,.m5) .fm3-txt b{color:var(--f-blu)}
+.g-mis:is(.m3,.m1,.m5) .fm3-cnt{left:646px;top:801px;width:102px;height:60px}
+.g-mis:is(.m3,.m1,.m5) .fm3-cnt::before{content:"";position:absolute;left:0;right:0;top:2px;bottom:0;background:#000;border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .fm3-cnt span{position:absolute;left:0;top:0;width:99px;height:58px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;font:700 23px/25px var(--f-mono);color:var(--f-blu)}
+.g-mis:is(.m3,.m1,.m5) .fm3-av{left:1214px;top:800px;width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer}
+.g-mis:is(.m3,.m1,.m5) .fm3-av::before,.g-mis:is(.m3,.m1,.m5) .fm3-av::after{content:"";position:absolute;box-sizing:border-box;width:59px;height:59px;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-mis:is(.m3,.m1,.m5) .fm3-av::before{left:1px;top:.5px;background:#000}
+.g-mis:is(.m3,.m1,.m5) .fm3-av::after{left:0;top:-.5px;background:var(--f-blu);transition:background-color .2s,transform .2s var(--f-ease)}
+.g-mis:is(.m3,.m1,.m5) .fm3-av:hover::after{background:#0044D6}.g-mis:is(.m3,.m1,.m5) .fm3-av:active::after{transform:translate(1px,1px)}
+.g-mis:is(.m3,.m1,.m5) .fm3-av img{position:absolute;z-index:1;left:10px;top:9.29px;width:39.16px;height:39.16px}
+.g-mis:is(.m3,.m1,.m5) .fmw.on .fm3-stelle{animation:stelle .8s var(--f-ease) .3s backwards}
+@keyframes stelle{from{opacity:0;transform:scale(.6) translateY(20px)}}
+/* scelta: velo e box sopra ogni altro livello della pagina (niente di invisibile può coprire i tasti); schede e timeline restano sopra il velo */
+body.g-scelta .newslayer{z-index:2500!important;overflow:visible}
+body.g-scelta .tray{z-index:2501!important}
+body.g-scelta .app .timeline{z-index:2501!important}
+
+/* ---------- RACCOLTA (Figma: Raccolta scenario / missione / cronaca, MAPPA GIOCO - rimando oggetto) ---------- */
+.g-racc{position:fixed;left:calc(606px * var(--fk));bottom:calc(67px * var(--fk));z-index:1900;width:706px;transform-origin:0 100%;transform:translateY(60px) scale(var(--fk));opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .35s,transform .55s var(--f-ease),visibility 0s .55s}
+.g-racc.on{opacity:1;visibility:visible;transform:scale(var(--fk));pointer-events:auto;cursor:pointer;transition:opacity .35s,transform .55s var(--f-ease),visibility 0s}
+.g-racc .sh{position:absolute;left:3px;top:2px;right:-3px;bottom:-2px;background:#000;border-radius:var(--f-r)!important}
+.g-racc .in{position:relative;display:flex;gap:30px;align-items:center;padding:30px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-racc .pic{position:relative;flex:none;width:168px;height:140px}
+.g-racc .pic>img{width:100%;height:100%;object-fit:contain}
+.g-racc .pic .inv-new{left:108.5px;top:80px;right:auto}
+.g-racc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:23px}
+.g-racc .tx>div{display:flex;flex-direction:column;align-items:flex-start}
+.g-racc .ti{display:inline-flex;align-items:center;height:25px;padding:1px 10px;box-sizing:border-box;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.g-racc .tt{padding:6px 12px;background:var(--f-lime);font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase}
+.g-racc p{margin:0;font:500 16px/19px var(--f-sans);color:#1e1e1e;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.g-racc p:empty{display:none}
+body.inv-on .g-racc{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.g-racc{transition:opacity .2s,visibility 0s .2s}}
+/* scheda alzata mentre il box spiega la raccolta, cartella che riceve */
+body #tray .gcard.racc-su{transform:none}
+body #tray .gcard.racc-su .fc-low{opacity:1!important}
+.fc-inv.riceve,body #tray .gcard .fc-inv.riceve,.g-mis .box .fc-inv.riceve,.g-scen .box .fc-inv.riceve{opacity:1;transform:none}   /* volo nell'archivio: la cartella resta visibile finché riceve */
+.g-eco{position:fixed;z-index:2999;pointer-events:none;box-sizing:border-box;border:2px solid #000;border-radius:var(--f-r);background:rgba(221,250,14,.35);box-shadow:0 0 0 3px var(--f-lime)}   /* eco della presa */
+.g-piu{position:fixed;z-index:3001;pointer-events:none;display:inline-flex;align-items:center;height:calc(36px * var(--fk));padding:0 calc(11px * var(--fk));background:var(--f-lime);border:var(--f-b);border-radius:var(--f-r);box-shadow:2px 2px 0 #000;font:700 calc(21px * var(--fk))/1 var(--f-mono);color:#000;white-space:nowrap}   /* +1 sopra la cartella */
+/* scenario: la lettera a terra con l'alone lime (Figma: DOC-map 4) */
+.g-scen .ogg.g1{width:80px;height:68px}
+.g-scen .ogg.g1 .pic{left:2px;top:2px;width:74.27px;height:62.05px}
+.g-scen .ogg[hidden]{display:none}
+/* inventario: oggetto ancora da raccogliere (sagoma grigia, "2009 - ???") con la freccia blu del rimando */
+.inv-slot.dacogliere{cursor:pointer}
+.inv-slot.dacogliere>img{filter:grayscale(1) brightness(0) invert(.86);opacity:.95}
+.inv-slot.dacogliere:hover>img{transform:none}
+.inv-rim{position:absolute;right:-12px;top:-14px;z-index:3;width:58px;height:58px;padding:0;border:var(--f-b);border-radius:50%!important;background:var(--f-blu);box-shadow:2px 2px 0 #000;display:grid;place-items:center;cursor:pointer;
+  animation:newIn .6s var(--f-ease) backwards;transition:transform .25s var(--f-ease)}
+.inv-rim img{position:static;width:30px;height:30px}
+.inv-rim:hover,.inv-rim:focus-visible{transform:translate(2px,-2px)}
+.inv-rim:focus-visible{outline:2.5px solid #000;outline-offset:2px}
+/* sovrapposizioni chiuse: niente di quello che resta dentro (es. la finestra MISSIONE COMPLETATA, .fmw.on a tutto schermo) può prendere i clic della mappa, della timeline o delle schede */
+.g-mis:not(.on),.g-mis:not(.on) *,.g-scen:not(.on),.g-scen:not(.on) *,.inv:not(.on),.inv:not(.on) *{pointer-events:none!important}
+/* foto da rivelare (M3): la cornice della foto sta al centro dello schermo (la scena qui non è appoggiata in basso ma centrata sulla foto: centro foto y 618.5 su 623.5) */
+.g-mis:is(.m3,.m1,.m5) .rivela .st{top:50%;bottom:auto;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(calc(var(--sk,1) * var(--z,1))) translateY(5px)}
+/* menu missioni (tasto Canc) */
+.g-dev{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.g-dev.on{opacity:1;visibility:visible;transition:opacity .25s}
+.g-dev .in{position:relative;width:800px;max-height:calc(100vh - 24px);overflow:auto;max-width:calc(100vw - 40px);padding:28px;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:4px 4px 0 #000;display:flex;flex-direction:column;gap:14px}
+.g-dev h2{margin:0 0 6px;font:400 34px/1 var(--f-pixel,NEOPIXEL);color:#000}
+.g-dev .t{align-self:flex-start;padding:2px 10px;background:#000;font:700 14px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.g-dev button{display:flex;justify-content:space-between;align-items:center;gap:12px;height:52px;padding:0 18px;background:var(--f-grigio1,#E5E5E5);border:var(--f-b);border-radius:0!important;font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase;cursor:pointer;text-align:left;transition:background-color .15s,box-shadow .15s,transform .15s var(--f-ease)}
+.g-dev button small{font:500 14px/16px var(--f-sans);text-transform:none;white-space:nowrap}
+.g-dev button:hover,.g-dev button:focus-visible{background:var(--f-lime);box-shadow:2px 2px 0 #000;transform:translate(-1px,-1px);outline:0}
+.g-dev .gr{display:grid;grid-template-columns:150px 1fr 1.35fr;gap:10px 12px;align-items:center}
+.g-dev .chi{font:500 14px/17px var(--f-sans);color:#1E1E1E}.g-dev .chi b{display:block;font:400 22px/22px var(--f-pixel,NEOPIXEL);color:#000}
+.g-dev .chiudi-dev{background:#fff;height:44px;justify-content:center}
+
+/* ---------- FINE DEL GIOCO (Figma 202:14765): misure del frame 1920, scalate con --mk ---------- */
+#bpanel,#endbanner{display:none!important}   /* vecchia scheda edificio a sinistra e vecchio riquadro finale */
+.g-fine{position:fixed;inset:0;z-index:1950;display:grid;place-items:center;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-fine.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+@media (prefers-reduced-motion:reduce){.g-fine,.g-fine *{transition:none!important}}
+
+/* ---------- CAMMINATA NELLE MISSIONI E DIALOGHI CLICCABILI OVUNQUE ---------- */
+.g-mis .w{isolation:isolate}
+.g-mis .gioc>*,.g-mis .pao-f>*{position:absolute}
+.g-mis .gioc{left:0;top:0;will-change:translate}
+.g-mis .fg,.g-mis .gamba{-webkit-user-drag:none;user-select:none}
+.g-mis .mi{z-index:3000}
+.g-mis .scia{left:0;top:0;width:1920px;height:1247px;pointer-events:none;overflow:visible}
+.g-mis .scia polyline{fill:none;stroke:var(--f-blu);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 12}
+.g-mis .sc:is(.es1,.es2,.a,.a2,.b,.d,.e){touch-action:none}
+.g-mis .sc.suolo{cursor:crosshair}
+.g-mis .gamba{visibility:hidden;pointer-events:none}
+.g-mis .gamba.mir{transform:scaleX(-1)}
+.g-mis .cammina>.gamba{visibility:inherit;animation:gPassoM .628s linear infinite}
+.g-mis .cammina>.gamba.gd{animation-delay:-.314s}
+.g-mis .cammina>.fg{clip-path:inset(0 0 28% 0)}
+@keyframes gPassoM{0%,50%,100%{translate:0 0}25%{translate:0 -8px}}
+@media (prefers-reduced-motion:reduce){.g-mis .cammina>.gamba{animation:none}}
+.g-mis:has(.dlg.on){cursor:pointer}
+/* ogni personaggio è su un suo livello: l'ombra grigia in "moltiplica" lì non si fonde con lo sfondo, quindi diventa nero trasparente */
+.g-mis .gioc .om img,.g-mis .gioc .om3 img,.g-mis .per3 .om3 img,.g-mis .pao-f .om img{filter:brightness(0) opacity(.25)}
+
+body #tray .gcard{cursor:default}
+/* scheda edificio aperta: velo nero sopra mappa, timeline e schede; la scheda resta sopra */
+.g-info-velo{position:fixed;inset:0;z-index:1450;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.g-info-velo.on{opacity:1;visibility:visible;transition:opacity .3s}
+body .g-info{z-index:1460}
+body:is(.g-in-miss,.g-in-scen,.inv-on) .g-info-velo{visibility:hidden}
+
+/* arrivo dal sito con game.html?subito: velo nero che si apre piano */
+.g-entra{position:fixed;inset:0;z-index:99999;background:#000;pointer-events:none;transition:opacity .6s cubic-bezier(.45,0,.2,1)}
+.g-entra.via{opacity:0}
+@media (prefers-reduced-motion:reduce){.g-entra{transition-duration:.3s}}
+/* ===== CHIAMATA DI UNA MISSIONE: velo nero e finestra di introduzione con ENTRA MISSIONE ===== */
+.g-chiama{position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-chiama.on{opacity:1;visibility:visible;transition:opacity .3s var(--f-ease)}
+body.g-chiama-on .fbox:not(.scelta),body.g-chiama-on .g-racc{visibility:hidden}
+/* barra che cambia: rossa mentre scorre */
+[data-bk]{position:relative}
+[data-bk].bcambia i:not(.was){background:var(--f-rosso)!important}
+/* scenario passivo: il fumetto sparisce dopo l'apertura */
+.g-scen .fum{transition:opacity .32s var(--f-ease),translate .6s var(--f-ease)}
+.g-scen .fum.via{opacity:0!important;translate:0 -10px;pointer-events:none}
+/* fonte bloccata selezionata: il documento è una sagoma grigia con il lucchetto, il testo dice che non è ancora sbloccata */
+.inv-det .doc.bloccato{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#E5E5E5;cursor:default}
+.inv-det .doc.bloccato img{width:190px;height:auto;opacity:.75}
+.inv-det .doc.bloccato span{padding:6px 12px;background:#000;color:#fff;font:700 18px/22px var(--f-mono);text-transform:uppercase}
+.inv-st.blocc>.inv-link{opacity:0;pointer-events:none}
+.inv-slot.chiuso.sel,.inv-slot.dacogliere.sel{outline:0}
+/* ===== TUTORIAL: velo nero con un "buco" sull'elemento spiegato, box bianco accanto ===== */
+.g-tut{position:fixed;inset:0;z-index:2600;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--f-ease),visibility 0s .3s}
+.g-tut.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--f-ease)}
+.g-tut .gt-buco{position:absolute;border-radius:10px;box-shadow:0 0 0 300vmax rgba(0,0,0,.72);outline:2px solid var(--f-lime);outline-offset:0;transition:left .6s var(--f-ease),top .6s var(--f-ease),width .6s var(--f-ease),height .6s var(--f-ease),outline-color .3s}
+.g-tut .gt-buco.zero{outline-color:transparent}
+.g-tut.fermo .gt-buco,.g-tut.fermo .gt-box{transition:none}
+.g-tut .gt-box{position:absolute;width:520px;zoom:max(.7,var(--fk));transition:left .6s var(--f-ease),top .6s var(--f-ease)}
+.g-tut .gt-box.entra .gt-in>*{animation:gtIn .35s var(--f-ease) backwards}
+.g-tut .gt-box.entra .gt-in>:nth-child(2){animation-delay:.05s}.g-tut .gt-box.entra .gt-in>:nth-child(3){animation-delay:.1s}
+@keyframes gtIn{from{opacity:0;transform:translateY(10px)}}
+.g-tut .gt-sh{position:absolute;inset:0;translate:5px 4px;background:#000;border-radius:var(--f-r)}
+.g-tut .gt-in{position:relative;padding:26px 30px 24px;background:#fff;border:var(--f-b);border-radius:var(--f-r)}
+.g-tut .gt-n{display:inline-block;padding:4px 10px;background:var(--f-lime);border:var(--f-b);font:700 14px/16px var(--f-mono);text-transform:uppercase}
+.g-tut h3{margin:16px 0 0;font:700 24px/28px var(--f-mono);text-transform:uppercase}
+.g-tut p{margin:10px 0 0;font:500 18px/25px var(--f-sans)}
+.g-tut p b{font-weight:700}
+body #tray .gcard.tut-su{transform:none}
+body #tray .gcard.tut-su .fc-low{opacity:1!important}
+body.g-tut-on .fbox:not(.demo),body.g-tut-on .g-racc{visibility:hidden}
+.g-fine{background:rgba(0,0,0,.55)}
+/* fine: 1) schede alzate 2) velo + scritta 3) calcolo 4) medaglia */
+body.g-fine-carte #tray .gcard{transform:none!important}body.g-fine-carte #tray .gcard .fc-low{opacity:1!important}
+@keyframes fcIn{from{opacity:0;transform:translateY(8px)}to{opacity:var(--o,1)}}
+@keyframes medIn{from{opacity:0;transform:scale(.5) rotate(-12deg)}}
+body #tray .gcard.tut-su .fc-inv{opacity:1!important;visibility:visible!important}
+body.g-terminato .app .timeline,body.g-terminato #tray,body.g-terminato #lPins,body.g-terminato .fuori,body.g-terminato .fbox,body.g-terminato .g-racc,body.g-terminato .g-info,body.g-terminato .g-info-velo{opacity:0!important;visibility:hidden!important;transition:opacity .35s,visibility 0s .35s}
+
+/* =====================================================================
+   REVISIONE DAI POST-IT DEL FIGMA (dicembre 2026)
+   ===================================================================== */
+/* --- comandi: tutte le X e le frecce sono grigie con l'icona nera --- */
+.inv-cmd::after,.g-mis .av.rosso::after,.g-mis:is(.m3,.m1,.m5) .fm3-av::after{background:var(--f-grigio1,#E5E5E5)}
+.inv-cmd:hover::after,.g-mis .av.rosso:hover::after,.g-mis:is(.m3,.m1,.m5) .fm3-av:hover::after{background:#fff}
+.inv-cmd img,.g-mis .av img,.g-mis .fm3-av img,.g-info .x img,.inv-rim img{filter:brightness(0)}
+.g-info .x,.inv-rim{background:var(--f-grigio1,#E5E5E5)}
+
+body .tip{padding:3px 10px;background:#000;color:#fff;border-radius:0!important;font:700 16px/19px var(--f-mono);letter-spacing:0;text-transform:uppercase}
+
+/* --- scheda personaggio: NEW sta al posto dell'archivio --- */
+.fc-new{right:23px;top:19px}
+.gcard.nuovo .fc-inv{display:none!important}
+@media (hover:hover){.g-mis .box .fc-inv,.g-scen .box .fc-inv{opacity:1!important;transform:none!important;pointer-events:auto!important}}
+
+/* --- box cronaca / notizia / scelta: 400 px, icona dentro il riquadro --- */
+.fbox,.fbox.scelta{width:400px;padding-top:0}
+.fb-box,.fbox.scelta .fb-box{position:relative;display:block;width:400px;padding:17.5px 17.5px 22px 90.5px;border-radius:var(--f-r)!important}
+.fbox .f-av,.fbox.scelta .f-av{position:absolute;left:17.5px;top:17.5px}
+.fb-box .fb-co{display:flex;flex-direction:column;align-items:flex-start}
+.fbox .fb-tit{align-self:stretch;border:0}
+.fbox .fb-txt,.fbox.scelta .fb-txt{margin-top:13px;padding:0 12px 0 0}
+
+.fb-box .fb-sc{gap:12px;margin:22px 0 0}
+.fb-sc button{padding:0 14px}
+.fb-sc button.si{background:var(--f-lime);box-shadow:2px 2px 0 #000}
+
+/* --- menu del segnaposto --- */
+.g-menu{position:absolute;z-index:6;width:304px;zoom:var(--fk);opacity:0;visibility:hidden;translate:0 10px;transition:opacity .2s,translate .35s var(--f-ease),visibility 0s .2s}
+.g-menu.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .2s,translate .35s var(--f-ease)}
+.g-menu .gm-sh{position:absolute;inset:0;translate:2px 2px;background:#000;border-radius:var(--f-r)!important}
+.g-menu .gm-in{position:relative;box-sizing:border-box;width:304px;min-height:224px;display:flex;gap:14px;padding:17.5px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-menu .gm-pt{position:relative;flex:none;width:66px;height:66px;box-sizing:border-box;overflow:hidden;border:var(--f-b);border-radius:50%!important;background:#fff}
+.g-menu .gm-pt img{position:absolute;left:50%;top:5px;height:78px;width:auto;translate:-50% 0;max-width:none}
+.g-menu .gm-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.g-menu h3{margin:0 0 6px;font:700 20px/22px var(--f-mono);text-transform:uppercase;color:#000;overflow-wrap:break-word;max-width:100%}
+.g-menu .gm-tag{padding:3px 10px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.g-menu .gm-az{display:flex;gap:22px;margin-top:auto;padding-top:18px}
+.g-menu button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;cursor:pointer;font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase;outline:0}
+.g-menu button i{width:60px;height:60px;box-sizing:border-box;display:grid;place-items:center;border:var(--f-b);border-radius:50%!important;background:var(--f-blu);box-shadow:2px 2px 0 #000;transition:transform .2s var(--f-ease),background-color .2s}
+.g-menu button i img{width:32px;height:32px}.g-menu button[data-a="entra"] i img{rotate:-45deg}
+.g-menu button:is(:hover,:focus-visible) i{background:#0044D6;transform:translateY(-2px)}
+
+/* --- scheda edificio: prezzo e "al m²" sulla stessa riga --- */
+.g-info .price b{white-space:nowrap}.g-info .price b span{font-size:18px;letter-spacing:0}
+
+/* --- finestra NUOVA MISSIONE --- */
+.g-chiama .gc-col{display:flex;flex-direction:column;align-items:center;gap:20px;zoom:max(.6,var(--fk));transform:translateY(30px) scale(.97);transition:transform .6s var(--f-ease)}
+.g-chiama.on .gc-col{transform:none}
+.g-chiama .gc-tag{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:332px;height:72px;padding:0 30px;background:var(--f-lime);border:var(--f-b);box-shadow:3.5px 2px 0 #000;font:700 32px/25px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap}
+.g-chiama .gc-box{position:relative;width:908px;height:553px}
+.g-chiama .gc-sh{position:absolute;inset:0;translate:3px 3px;background:#000;border-radius:var(--f-r)!important}
+.g-chiama .gc-in{position:absolute;inset:0;box-sizing:border-box;padding:46px 40px 40px;display:flex;flex-direction:column;align-items:center;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.g-chiama .gc-st{display:block;width:198px;height:102px}
+.g-chiama .gc-tit{margin:20px 0 0;text-align:center;font:700 36px/41px var(--f-sans);color:#000;text-transform:uppercase}
+.g-chiama .gc-ct{width:100%;box-sizing:border-box;margin-top:30px;padding:0 60px}
+.g-chiama .gc-tema{display:inline-block;padding:3px 10px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.g-chiama .gc-txt{margin:14px 0 0;font:500 20px/26px var(--f-sans);color:#1E1E1E}.g-chiama .gc-txt b{font-weight:700}
+.g-chiama .gc-go{position:absolute;right:38px;bottom:36px;height:60px;padding:0 24px;background:var(--f-blu);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase;cursor:pointer;transition:background-color .2s}
+.g-chiama .gc-go:hover{background:#0044D6}.g-chiama .gc-go:active{translate:1px 1px;box-shadow:none}.g-chiama .gc-go:focus{outline:0}
+
+/* --- tutorial: etichetta lime senza bordo, freccia grigia --- */
+.g-tut .gt-n{border:0;font-size:16px;line-height:19px}
+.g-tut .gt-go{position:relative;display:block;margin:20px 0 0 auto;width:60px;height:60px;padding:0;background:var(--f-grigio1);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;cursor:pointer;transition:background-color .2s}
+.g-tut .gt-go img{display:block;width:39px;height:39px;margin:auto;filter:brightness(0)}
+.g-tut .gt-go:hover{background:#fff}.g-tut .gt-go:active{translate:1px 1px;box-shadow:none}.g-tut .gt-go:focus{outline:0}
+
+/* --- fonti a terra: lontano bordo lime, vicino tinta di lime, al passaggio etichetta col titolo --- */
+.g-scen .ogg .at-og i{opacity:0;transition:opacity .25s}
+.g-scen .ogg:is(.vicino,:hover,:focus-visible) .at-og i{opacity:1}
+.g-scen .ogg .at-og{position:absolute;inset:0;filter:drop-shadow(1.5px 0 0 #DDFA0E) drop-shadow(-1.5px 0 0 #DDFA0E) drop-shadow(0 1.5px 0 #DDFA0E) drop-shadow(0 -1.5px 0 #DDFA0E)}
+.g-scen .ogg.g3{filter:none}
+.g-scen .ogg .at-og i{position:absolute;inset:0;background:rgba(221,250,14,.4);-webkit-mask:var(--im) 50%/contain no-repeat;mask:var(--im) 50%/contain no-repeat;pointer-events:none}
+.at-tag{position:absolute;left:calc(100% + 14px);top:50%;display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:330px;transform:translate(-8px,-50%);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--f-ease);text-align:left}
+.sx>.at-tag,.ogg.g2>.at-tag{left:auto;right:calc(100% + 14px);align-items:flex-end;text-align:right;transform:translate(8px,-50%)}
+.at-tag b{padding:3px 10px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap}
+.at-tag em{padding:6px 12px;background:var(--f-lime);font:700 16px/19px var(--f-mono);font-style:normal;color:#000;text-transform:uppercase}
+.ogg:is(:hover,:focus-visible) .at-tag{opacity:1;transform:translate(0,-50%)}
+
+/* --- velo dentro le scene: ATTENZIONE (interazione col lucchetto) e TUTORIAL (prima fonte) --- */
+.g-mis .w>.vs-velo,.g-mis .st>.vs-velo{position:absolute;left:-1200px;top:-1200px;width:4400px;height:3700px;z-index:3100;background:rgba(0,0,0,.6);cursor:pointer;animation:veloIn .35s var(--f-ease)}
+.g-mis .vs-su{z-index:3200!important}
+.g-mis .sc.velata .ui>*:not(.vs-box){filter:brightness(.4);pointer-events:none;transition:filter .3s}
+.g-mis .vs-box{left:50%;bottom:96px;width:706px;margin-left:-353px;z-index:5;cursor:pointer;animation:vsIn .35s var(--f-ease)}
+@keyframes vsIn{from{opacity:0;transform:translateY(24px)}}
+.vs-box .vs-sh{position:absolute;inset:0;translate:3px 3px;background:#000;border-radius:var(--f-r)!important}
+.vs-box .vs-in{position:relative;display:flex;gap:30px;align-items:center;min-height:170px;box-sizing:border-box;padding:28px 30px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important}
+.vs-box.tut .vs-in{padding-right:108px}
+.vs-box .vs-im{flex:none;width:130px;height:130px;display:grid;place-items:center}
+.vs-box .vs-im img{max-width:130px;max-height:130px;width:auto;height:auto;object-fit:contain}
+.vs-box .vs-im img.lk{width:84px;height:84px;filter:brightness(0)}
+.vs-box .vs-tx{flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.vs-box .vs-tag{padding:3px 10px;background:#000;font:700 16px/19px var(--f-mono);color:#fff;text-transform:uppercase}
+.vs-box .vs-tag.lime{background:var(--f-lime);color:#000}
+.vs-box h4{margin:10px 0 0;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.vs-box p{margin:12px 0 0;font:500 16px/20px var(--f-sans);color:#1E1E1E}.vs-box h4+p{margin-top:8px}
+.vs-box .av{position:absolute;right:24px;bottom:24px}
+.g-mis .asc-luce{left:509.5px;top:407px;width:95.5px;height:258px;opacity:0;pointer-events:none;transition:opacity .3s}.g-mis .asc-luce.vs-su{opacity:1}
+/* interazione chiusa col lucchetto */
+.g-mis .mi.chiusa .lb{gap:10px}
+.g-mis .mi.chiusa .lb::before{content:"";width:22px;height:22px;flex:none;background:url(immagini/gioco/interfaccia/lucchetto.svg) 50%/contain no-repeat}
+.g-mis .mi.chiusa .fx{display:none}
+.g-mis .mi.chiusa:not(.fatto):is(:hover,:focus-visible) .lb{min-width:0}
+.g-mis .mi.chiusa.vs-su .lb{background:#000}
+
+/* --- durante i dialoghi la data non si vede --- */
+.g-mis:has(.dsc.on) .date,.g-mis:has(.dlg.on) .date,.g-mis .sc.intro .date{display:none}
+
+/* --- missione di Paolo: finestra finale e foto da rivelare come nella missione di Nicola --- */
+.g-mis.m1 .fmw{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px)}
+.g-mis.m1 .rivela .sh-b,.g-mis.m1 .rivela .sh-t{pointer-events:none}
+.g-mis.m1 .rivela .dis{max-width:none;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.g-mis.m1 .es2.torna .w{transition:none}
+
+/* scene non attive: quello che al loro interno resta "visible" (es. l'Approfondimento di una foto già rivelata) non deve prendere i clic della scena davanti */
+.g-mis .sc:not(.on),.g-mis .sc:not(.on) *{pointer-events:none!important}
+.g-mis .vs-box.alto{bottom:auto;top:130px}   /* la fonte è in basso: il riquadro sale per non coprirla */
+.g-mis .asc-luce{clip-path:polygon(0 20.4%,100% 0,100% 81%,39% 94%,32.5% 91.7%,0 100%)}   /* solo la porta, senza gli angoli chiari dell'immagine */
+
+/* =====================================================================
+   SECONDA REVISIONE (16 dicembre 2026, Figma 228:7274 e 232:8121)
+   ===================================================================== */
+/* --- frecce dei box: la classe .pu (punta in su) e .np (niente punta) le mette fboxPunta, secondo dove sta davvero il box --- */
+
+
+
+
+
+
+body .tip{padding:2px 8px;font-size:13px;line-height:17px}
+
+/* --- box con scelta: i due tasti partono grigi, lime al passaggio --- */
+.fb-sc button,.fb-sc button.si{background:var(--f-grigio1,#E5E5E5);color:#000;box-shadow:none}
+.fb-sc button:hover,.fb-sc button.si:hover{background:var(--f-blu);color:#fff;box-shadow:2px 2px 0 #000}
+.fb-sc button:focus-visible:not(:hover),.fb-sc button.si:focus-visible:not(:hover){background:var(--f-grigio1,#E5E5E5);color:#000;box-shadow:0 0 0 2.5px var(--f-blu)}
+
+/* --- ingresso nella missione: sopra il velo restano accesi la scheda bassa e il segnaposto di chi chiama --- */
+body.g-chiama-on .tray{z-index:2501!important}
+body.g-chiama-on #tray .gcard{pointer-events:none!important;transition:filter .4s,transform .5s var(--f-ease)}
+body.g-chiama-on #tray .gcard:not(.call){filter:brightness(.4)!important}
+body.g-chiama-on #tray .gcard.call{transform:translateY(286px)!important}
+body.g-chiama-on #tray .gcard .fc-inv,body.g-chiama-on #tray .gcard.call .fc-low{opacity:0!important}
+body.g-chiama-on .fuori{visibility:hidden}
+.g-chiama .gc-pin{position:fixed;z-index:1;pointer-events:none;opacity:0}
+.g-chiama .gc-col{position:relative;z-index:2;gap:22px;margin-top:-7.5vh}
+.g-chiama .gc-in{padding:62px 40px 36px}
+.g-chiama .gc-st{width:166px;height:85px}
+.g-chiama .gc-tit{margin-top:10px}
+.g-chiama .gc-ct{margin-top:62px;padding:0 58px}
+.g-chiama .gc-txt{margin-top:13px;font:400 21px/23px var(--f-sans)}.g-chiama .gc-txt b{font-weight:600}
+.g-chiama .gc-go{right:33px;bottom:36px;width:auto;min-width:180px;height:48px;padding:0 20px;border-radius:0!important;font:700 16px/19px var(--f-mono);white-space:nowrap}
+
+/* --- pulizia del terrazzo: cinque cose da mettere nel secchio --- */
+.g-mis.m3 .tr{cursor:grab;transition:opacity .35s,scale .35s var(--f-ease),translate .45s var(--f-ease);-webkit-user-drag:none;user-select:none;outline:0;z-index:1}
+.g-mis.m3 .tr .og{position:absolute;inset:0;display:block;transition:filter .15s,rotate .3s var(--f-ease)}
+.g-mis.m3 .tr .og img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.g-mis.m3 .tr .og i{position:absolute;inset:0;background:rgba(0,82,254,.34);-webkit-mask:var(--im) 50%/contain no-repeat;mask:var(--im) 50%/contain no-repeat;opacity:0;transition:opacity .15s}
+.g-mis.m3 .tr:is(:hover,:focus-visible,.su) .og{filter:drop-shadow(1.6px 0 0 #0052FE) drop-shadow(-1.6px 0 0 #0052FE) drop-shadow(0 1.6px 0 #0052FE) drop-shadow(0 -1.6px 0 #0052FE)}
+.g-mis.m3 .tr.su .og i{opacity:1}
+.g-mis.m3 .tr.su{cursor:grabbing;z-index:6;transition:none}
+.g-mis.m3 .tr.preso{opacity:0;scale:.2;pointer-events:none}
+.g-mis.m3 .fo1{left:239px;top:914px;width:205px;height:236px}.g-mis.m3 .fo1 .og{rotate:-45.1deg}
+.g-mis.m3 .fo2{left:781px;top:999px;width:158px;height:193px}.g-mis.m3 .fo2 .og{rotate:-27.73deg}
+.g-mis.m3 .fo3{left:1155px;top:897px;width:145px;height:241px}.g-mis.m3 .fo3 .og{rotate:73.45deg}
+.g-mis.m3 .ramo-p{left:322px;top:375px;width:560px;height:212px}.g-mis.m3 .ramo-p .og{rotate:44.56deg}
+.g-mis.m3 .ramo{left:calc(1475px - var(--tagl,0px));top:315px;width:438px;height:162px}   /* 20/12: più a sinistra, si vede quasi tutto */
+.g-mis.m3 .ramo .og{scale:-1 1}
+.g-mis.m3 .ramo.su .og{rotate:-22deg}
+.g-mis.m3 .sec-n{left:1596px;top:1000px;width:91px;height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:3px 3px 0 #000;font:700 23px/25px var(--f-mono);color:#000;pointer-events:none}
+.g-mis.m3 .sec-n b,.g-mis.m3 .sec-n.tutto{color:var(--f-blu)}
+.g-mis.m3 .foglie:is(.allerta,.trascina) :is(.secchio,.luce,.sec-n,.omb-s){z-index:4}
+.g-mis.m3 .foglie .velo-r{z-index:3}
+.g-mis.m3 .foglie .icard.warn{z-index:7}
+
+/* --- inventario: niente selezionato / troppo presto / perso qualcosa --- */
+.inv-invito,.inv-ops{position:absolute;z-index:3;left:1125px;width:600px;margin:0;text-align:center;translate:0 calc(var(--idy,0px) * -1)}
+.inv-invito{top:442px;display:none;flex-direction:column;align-items:center}
+.inv-invito img{width:438px;height:292px;object-fit:contain}
+.inv-invito p{margin:88px 0 0;font:700 23px/25px var(--f-mono);color:#C8C8C8;text-transform:uppercase}
+.inv-st.libero>.inv-invito{display:flex}
+.inv-st:is(.libero,.blocc)>:is(.inv-det,.inv-txt,.inv-link){opacity:0!important;visibility:hidden;pointer-events:none}
+.inv-ops{top:442px;display:none;flex-direction:column;align-items:center}
+.inv-st.blocc>.inv-ops{display:flex}
+.inv-ops.su>*{animation:fcSu .32s var(--f-ease) backwards}.inv-ops.su>*:not(img){animation-delay:.08s}
+@keyframes fcSu{from{opacity:0;transform:translateY(14px)}}
+.inv-ops img{width:438px;height:292px;object-fit:contain}
+.inv-ops .inv-tag{margin-top:88px;height:31px}
+.inv-ops h3{margin:8px 0 0;font:700 23px/25px var(--f-mono);text-transform:uppercase}
+.inv-ops p{max-width:520px;margin:14px 0 0;font:400 20px/23px var(--f-sans);color:#1E1E1E;text-wrap:balance}.inv-ops p b{font-weight:400;color:var(--f-blu)}
+.inv-slot.dacogliere::before{background-image:url(immagini/gioco/inventario/slot-vuoto.svg)}
+.inv-slot.dacogliere>img{left:17px;top:28px;width:129.863px;height:109px;filter:none!important;opacity:1!important}
+.inv-slot:is(.chiuso,.dacogliere).sel::before{background:url(immagini/gioco/inventario/slot-vuoto.svg) 0 0/162px 162px no-repeat;border:0;box-shadow:3px 3px 0 #000}
+.inv-rim{background:var(--f-blu)}.inv-rim img{filter:none}
+.inv-rim:is(:hover,:focus-visible){background:#0044D6}
+
+/* --- finale in sei momenti --- */
+.g-fine{display:block;overflow:hidden;background:rgba(0,0,0,.6)}
+.g-fine .fi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s var(--f-ease),visibility 0s .3s;zoom:var(--mk,1)}
+.g-fine.p1 .fi-solo,.g-fine.p2 .fi-epi,.g-fine:is(.p3,.p4,.p5) .fi-box,.g-fine.p6 .fi-menu{opacity:1;visibility:visible;transition-delay:0s}
+.g-fine .fi-blu{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 62%,rgba(0,0,0,.35)),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 86%,rgba(0,0,0,.35)),linear-gradient(rgba(0,82,254,.6),rgba(0,82,254,.6)),url(immagini/gioco/finale/mappa-blu.jpg) 50% 50%/cover no-repeat #0052FE;opacity:0;transition:opacity .35s var(--f-ease)}
+.g-fine.blu .fi-blu{opacity:1}
+.fi-tag{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:370px;height:72px;background:var(--f-lime);border:var(--f-b);box-shadow:3.5px 2px 0 #000;font:700 32px/25px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap}
+.g-fine.p1 .fi-tag{animation:medIn .38s cubic-bezier(.34,1.4,.64,1) backwards}
+.fi-bx{position:relative;box-sizing:border-box;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:4px 4px 0 #000;color:#000}
+.fi-epi .fi-bx{width:908px;min-height:362px;margin:25px 0 140px;padding:94px 100px 110px 103px}
+.fi-box .cn>*{flex:none}
+.fi-epi p{text-wrap:pretty;margin:0;font:400 21px/27px var(--f-sans);color:#1E1E1E}.fi-epi p b{font-weight:600}
+.fi-box .fi-bx{width:910px;height:763px;display:flex;flex-direction:column;align-items:center}
+.fi-box .fi-tag{margin-top:56px;flex:none}
+.fi-av{position:absolute;right:28px;bottom:28px;width:60px;height:60px;padding:0;background:var(--f-grigio1,#E5E5E5);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;cursor:pointer;transition:background-color .2s,opacity .28s}
+.fi-av img{display:block;width:39px;height:39px;margin:auto;filter:brightness(0)}
+.fi-av:hover{background:#fff}.fi-av:active{translate:1px 1px;box-shadow:none}
+.g-fine button:focus{outline:0}.g-fine button:focus-visible{outline:2.5px solid #000;outline-offset:3px}
+.fi-con{position:absolute;left:28px;bottom:28px;min-width:164px;height:60px;padding:0 18px;background:var(--f-blu);border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;font:700 23px/25px var(--f-mono);color:#fff;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .2s,opacity .28s}
+.fi-con:hover{background:#0044D6}.fi-con:active{translate:1px 1px;box-shadow:none}
+.g-fine:not(.p5) .fi-box :is(.fi-av,.fi-con){opacity:0;visibility:hidden}
+.fi-box .cn{position:absolute;left:0;right:0;top:128px;bottom:0;display:flex;flex-direction:column;align-items:center;transition:opacity .3s var(--f-ease)}
+.g-fine:is(.p4,.p5) .cn.calc,.g-fine.p3 .cn.prem{opacity:0;pointer-events:none}
+.fi-box .stc{width:379px;height:196px;margin-top:45px}
+.fi-box .c4{list-style:none;margin:20px 0 0;padding:0;text-align:center;font:700 23px/35px var(--f-mono);text-transform:uppercase}
+.fi-box .c4 li{opacity:0}.g-fine.p3 .c4 li{animation:fcIn .38s var(--f-ease) forwards}.g-fine:is(.p4,.p5) .c4 li{opacity:var(--o,1)}
+.fi-box .c4 b{color:var(--f-blu)}
+.fi-box .cal{margin:30px 0 0;font:700 16px/19px var(--f-mono);color:var(--f-blu);text-transform:uppercase}
+.fi-box .pb{position:relative;width:708px;height:58px;margin-top:11px}
+.fi-box .pb-sh{position:absolute;inset:0;translate:2px 2px;background:#000;border-radius:var(--f-r)}
+.fi-box .pb-in{position:absolute;inset:0;background:#E5E5E5;border:1.6px solid #000;border-radius:var(--f-r)}
+.fi-box .pb-tr{position:absolute;left:6.4px;right:6.4px;top:8.4px;height:38px;background:#C8C8C8;border-radius:3px;overflow:hidden}
+.fi-box .pb-tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--f-blu)}
+.fi-box .pb b{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:44px;padding:5px 6px;box-sizing:border-box;background:var(--f-lime);border:1.5px solid #000;border-radius:3px;font:700 16px/19px var(--f-mono);text-align:center}
+.fi-box .st3{width:270px;height:139px;margin-top:43px;transition:translate .5s var(--f-ease)}
+.fi-box .cg{margin:21px 0 0;text-align:center;font:700 23px/25px var(--f-mono);text-transform:uppercase;transition:opacity .3s,margin .5s var(--f-ease),height .5s var(--f-ease);height:50px;overflow:hidden}
+.fi-box :is(.cg,.ris) b{color:var(--f-blu)}
+.fi-box .att{width:276px;height:277px;margin-top:20px;object-fit:contain;transition:width .5s var(--f-ease),height .5s var(--f-ease),margin .5s var(--f-ease)}
+.g-fine.p4 .att{animation:medIn .55s cubic-bezier(.34,1.56,.64,1) .25s backwards}.g-fine.p4 .st3{animation:medIn .45s cubic-bezier(.34,1.56,.64,1) backwards}
+.g-fine.p5 .cg{opacity:0;height:0;margin:0}
+.g-fine.p5 .att{width:212px;height:213px;margin-top:11px}
+.fi-box .ris{text-align:center;opacity:0;transition:opacity .3s var(--f-ease) .3s}.g-fine.p5 .ris{opacity:1}
+.fi-box .r1{margin:24px 0 0;font:700 23px/25px var(--f-mono);text-transform:uppercase}
+.fi-box .r2{margin:18px 0 0;font:400 20px/23px var(--f-sans);color:#1E1E1E}.fi-box .r2 b{font-weight:400}
+.fi-menu{gap:40px}
+.fi-menu button{height:72px;padding:0 30px;box-sizing:border-box;background:var(--f-grigio1,#E5E5E5);border:var(--f-b);border-radius:0!important;font:700 32px/25px var(--f-mono);color:#000;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.g-fine .fi-menu button:is(:hover,:focus-visible){background:var(--f-lime);box-shadow:3.5px 2px 0 #000;outline:0}
+body:is(.g-in-scen,.inv-on) .g-fine{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.g-fine *,.inv-ops>*{animation:none!important;transition:none!important}.fi-box .c4 li{opacity:var(--o,1)!important}}
+
+/* ===== TERZA REVISIONE (16 dicembre 2026) ===== */
+/* chi chiama: la scheda resta giù, solo rossa (niente salita, niente fumetto) */
+body #tray .gcard.call,body #tray .gcard.call:is(:hover,:focus-visible,.racc-su,.alzata){transform:translateY(286px)!important}
+body #tray .gcard.call .fc-low{opacity:0!important}
+/* ascensore: blu e più grande = il piano da premere; giallo = premuto (resta giallo finché si è lì); tutti gli altri grigi */
+.g-mis.m3 .kpad.vivo .kp.su:not(.pronto):not(.premuto){background:#fff;border-color:#9a9a9a;color:#9a9a9a;font-size:19px;box-shadow:none;cursor:default}
+.g-mis.m3 .kpad.vivo .kp.su.pronto{position:relative;z-index:2;transform:scale(1.36);background:var(--f-blu);color:#fff;border-width:2px;box-shadow:3px 3px 0 #000}
+.g-mis.m3 .kpad.vivo .kp.su.pronto:is(:hover,:focus-visible){outline:0}.g-mis.m3 .kpad.vivo .kp.su.pronto:hover{background:#0044D6}
+.g-mis.m3 .kpad.vivo .kp.su.premuto{background:var(--f-lime);color:#000;cursor:default}
+.g-mis.m3 .kpad.vivo:has(.pronto) .kp:not(.pronto,.premuto){opacity:.5}
+/* schermate che si chiudono cliccando ovunque */
+.g-tut.on,.g-fine:is(.p2,.p5),.g-mis .fmw.on,.g-mis .mvid.on,.g-mis .sc.on:is(.vol,.tel,.fcs,.foglie.pulito),.g-mis:is(.m3,.m1,.m5) .rivela.vista .st{cursor:pointer}
+/* il secchio finisce da solo: niente X */
+.g-mis.m3 .foglie.pulito .xg{opacity:0!important;pointer-events:none!important}
+/* foto da strofinare: il box di spiegazione sta un po' più in alto */
+.g-mis:is(.m3,.m1,.m5) .apf{bottom:145px}
+/* schermate finali un po' più piccole */
+.g-fine .fi{zoom:calc(var(--mk,1)*.92)}
+.fi-tag{width:300px;height:58px;font-size:26px;line-height:22px}
+.fi-menu{gap:30px}.fi-menu button{height:56px;padding:0 24px;font-size:24px;line-height:22px}
+
+/* ---------- NOTIZIE DEL FOGLIO: la priorità 1 ferma il tempo con lo stesso fondino nero della scelta; il box resta quello di sempre ---------- */
+body.g-notizia .newslayer{z-index:2500!important;overflow:visible}
+body.g-notizia .app .timeline{z-index:2501!important}
+body.g-notizia .g-velo{cursor:pointer}
+body.g-notizia .fuori{visibility:hidden}
+/* notizia di priorità 1 o scelta: con il fondino nero si alza la scheda di chi sta in quella zona (data-nf), le altre si scuriscono.
+   data-su = la scheda resta alzata mentre le barre si muovono dopo la risposta */
+body[data-nf] .tray{z-index:2501!important}
+body[data-nf] #tray .gcard{filter:brightness(.5)!important;pointer-events:none}
+body[data-nf~="oper"] #tray .gcard[data-c="oper"],body[data-nf~="fam"] #tray .gcard[data-c="fam"],body[data-nf~="comm"] #tray .gcard[data-c="comm"],body[data-nf~="sing"] #tray .gcard[data-c="sing"],body[data-nf~="asso"] #tray .gcard[data-c="asso"]{transform:none;filter:none!important}
+body[data-su~="oper"] #tray .gcard[data-c="oper"],body[data-su~="fam"] #tray .gcard[data-c="fam"],body[data-su~="comm"] #tray .gcard[data-c="comm"],body[data-su~="sing"] #tray .gcard[data-c="sing"],body[data-su~="asso"] #tray .gcard[data-c="asso"]{transform:none}
+body:is([data-nf~="oper"],[data-su~="oper"]) #tray .gcard[data-c="oper"] .fc-low,body:is([data-nf~="fam"],[data-su~="fam"]) #tray .gcard[data-c="fam"] .fc-low,body:is([data-nf~="comm"],[data-su~="comm"]) #tray .gcard[data-c="comm"] .fc-low,body:is([data-nf~="sing"],[data-su~="sing"]) #tray .gcard[data-c="sing"] .fc-low,body:is([data-nf~="asso"],[data-su~="asso"]) #tray .gcard[data-c="asso"] .fc-low{opacity:1!important}
+.fb-sc button{padding:0 12px}
+
+/* ---------- TRIANGOLINI DEI BOX: un disegno solo per direzione (contorno e ombra già dentro), appoggiato sul bordo del box ---------- */
+.fb-punta{position:absolute;left:calc(50% - 18px);top:calc(100% - 3px);width:38px;height:26px;background:url(immagini/gioco/interfaccia/punta-giu.svg) 0 0/100% 100% no-repeat;translate:var(--pdx,0px) 0;pointer-events:none}
+.fbox.pu .fb-punta{top:auto;bottom:calc(100% - 3px);height:21px;background-image:url(immagini/gioco/interfaccia/punta-su.svg)}
+.fbox.np .fb-punta{display:none}
+.fb-tit{text-wrap:balance}.fb-txt{text-wrap:pretty}
+/* ---------- SCELTA: box più largo, i due tasti occupano tutta la colonna e finiscono in linea con la fascia lime ---------- */
+.fbox.scelta,.fbox.scelta .fb-box{width:460px}
+.fbox.scelta .fb-sc{display:flex;gap:12px}
+.fbox.scelta .fb-sc button{flex:1 1 auto;padding:0 14px;text-align:center}
+
+/* ---------- BARRE: sopra, nome a sinistra e punteggio su 100 a destra ---------- */
+.fc-row>.fc-lab,.g-mis .box .lab,.g-scen .box .lab{display:flex;justify-content:space-between;height:16px;margin-bottom:5px}
+.val{font:400 14px/16px var(--f-mono);font-variant-numeric:tabular-nums}
+.fc-bars,.g-mis .box .bars,.g-scen .box .bars{gap:13px!important}
+
+/* ---------- NUOVO PERSONAGGIO: velo, scheda in luce e fumetto con la sua storia ---------- */
+body.g-storia .newslayer{z-index:2500!important;overflow:visible}
+body.g-storia .tray,body.g-storia .app .timeline{z-index:2501!important}
+body.g-storia #tray .gcard{pointer-events:none}
+body.g-storia #tray .gcard:not(.nuovo){filter:brightness(.5)!important}
+body.g-storia .g-velo{cursor:pointer}
+body.g-storia :is(.fuori,.fbox){visibility:hidden}
+.g-fum{position:fixed;z-index:2502;bottom:450px;width:440px;box-sizing:border-box;padding:20px 24px 22px;zoom:var(--fk);background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;cursor:pointer;transform-origin:var(--px,50%) 100%;animation:gFum .35s var(--f-ease) .35s backwards}
+.g-fum.out{opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
+.g-fum p{margin:13px 0 0;font:500 19px/26px var(--f-sans);color:#000;text-wrap:pretty}
+.gf-tag{display:inline-block;padding:3px 10px;background:var(--f-lime);font:700 16px/19px var(--f-mono);text-transform:uppercase;color:#000}
+.gf-pt{position:absolute;left:calc(var(--px,50%) - 19px);top:calc(100% - 3px);width:38px;height:26px;background:url(immagini/gioco/interfaccia/punta-giu.svg) 0 0/100% 100% no-repeat}
+@keyframes gFum{from{opacity:0;transform:translateY(24px) scale(.92)}}
+
+/* ---------- SCENARI PRIMA / DOPO (Bosco, Corso Como, Gae Aulenti) ---------- */
+.g-scen[data-scena] .bg{left:0;top:0;width:1920px;height:1247px;object-fit:cover}
+.g-scen .bg.davanti{pointer-events:none}.g-scen:not([data-scena]) .bg.davanti,.g-scen .bg.davanti[hidden]{display:none}
+.g-scen .st>:is(.ombra,.gamba,.fig,.fum){z-index:1}.g-scen .st>.ogg{z-index:1}.g-scen .st>.bg.davanti{z-index:2}.g-scen .st>.fum{z-index:3}
+.g-scen.nofig .st>:is(.fig,.ombra,.gamba,.fum,.scia){display:none}
+.g-scen.nofig .ui>.fum{display:block;left:210px;bottom:338px;top:auto;margin:0}
+.g-scen[data-scena="bosco-dopo"] .ogg.g3{left:640px;top:1122px}
+
+/* ---------- ASCENSORE DEL BOSCO: vista da terra, salita (video), decimo piano ---------- */
+.g-mis.m3 .c .vista{left:0;top:0;width:1920px;height:1247px;max-width:none}
+.g-mis.m3 .c .sale-v{top:83.5px;height:1080px;object-fit:fill;opacity:0;transition:opacity .25s}   /* il video è 16:9: combacia con le due viste, e mentre sale si allarga per coprire tutta la scena */
+.g-mis.m3 .c.sale2 .sale-v{opacity:1;transform:scale(1.158)}
+/* piano 0 e salita fino al 10: vetrata tutta grigia, nessun movimento; arrivati al 10 il grigio sfuma e si vede il decimo piano */
+.g-mis.m3 .c .grigio{display:block;background:#D2D2D2;opacity:0;transition:opacity .7s var(--f-ease)}.g-mis.m3 .c:is(.fermo,.sale) .grigio{opacity:1;transition:none}
+@keyframes terraSu{0%{transform:none;opacity:1}82%{opacity:1}100%{transform:translateY(-50px) scale(1.06);opacity:0}}
+@keyframes salita{0%,92%,100%{transform:none}14%,72%{transform:scale(1.158)}}
+@keyframes terraVia{0%{opacity:1}50%,100%{opacity:0}}
+
+/* ---------- IL TAVOLO DEL LABORATORIO: tre oggetti da portare via ---------- */
+.g-mis.m1 .tav .st>*{position:absolute}
+.tv-o{cursor:pointer;outline:0}
+.tv-o .pezzo{transition:transform .25s var(--f-ease);transform-box:fill-box;transform-origin:50% 50%}
+.tv-o .vuoto path{fill:#e9e9e9;stroke:#000;stroke-width:3;stroke-dasharray:12 10;opacity:0}
+.tv-o:is(:hover,:focus-visible):not(.preso) .pezzo{transform:translateY(-12px);filter:drop-shadow(3px 0 0 #DDFA0E) drop-shadow(-3px 0 0 #DDFA0E) drop-shadow(0 3px 0 #DDFA0E) drop-shadow(0 -3px 0 #DDFA0E) drop-shadow(0 16px 8px rgba(0,0,0,.3))}
+.tv-o.preso .pezzo{opacity:0}.tv-o.preso .vuoto path{opacity:1}
+.tv-o.preso:is(:hover,:focus-visible) .vuoto path{fill:var(--f-lime)}
+.tav.pieno .tv-o:not(.preso) .pezzo{opacity:.55}
+.tv-et{display:flex;flex-direction:column;align-items:center;width:max-content;transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--f-ease)}
+.tv-et.on{opacity:1;transform:translate(-50%,-50%)}
+.tv-et b{padding:4px 12px;background:#000;font:700 18px/21px var(--f-mono);color:#fff;text-transform:uppercase}
+.tv-et em{padding:5px 12px;background:var(--f-lime);font:700 16px/19px var(--f-mono);font-style:normal;color:#000;text-transform:uppercase}
+.tv-et p{display:none;max-width:380px;margin:8px 0 0;padding:12px 14px;background:#fff;border:var(--f-b);border-radius:var(--f-r);box-shadow:3px 3px 0 #000;font:500 15px/1.35 var(--f-sans);color:#1E1E1E;text-align:left;text-wrap:pretty}
+.tv-et.desc p{display:block}   /* i cinque oggetti con un racconto di Paolo (Figma «I 5 oggetti») */
+.g-mis.m1 .tav .istr{width:max-content}.g-mis.m1 .tav.scelto .istr{opacity:0;pointer-events:none}
+/* tre caselle in basso, in fila e centrate, Porta via sotto; il tavolo è un po' più piccolo e lascia loro spazio */
+.g-mis.m1 .sc.tav{background:#cfcfcf}.tv-fondo{box-shadow:0 18px 40px rgba(0,0,0,.28);background:#fff}
+.tv-cas{left:50%;bottom:22px;width:430px;margin-left:-215px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px}.tv-n{display:none!important}
+.tv-n{align-self:center;padding:8px 18px;background:#fff;border:var(--f-b);border-radius:var(--f-r)!important;box-shadow:2px 2px 0 #000;font:700 23px/25px var(--f-mono)}.tv-n b{color:var(--f-blu)}
+.tv-sl{height:128px;padding:10px;background:rgba(255,255,255,.75);border:2px dashed #000;border-radius:var(--f-r)!important;transition:background-color .2s}
+.tv-sl:not(:disabled){background:#fff;border-style:solid;box-shadow:2px 2px 0 #000;cursor:pointer}.tv-sl:not(:disabled):hover{background:var(--f-grigio1,#E5E5E5)}
+.tv-sl :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}.tv-sl.arriva img{opacity:0}
+.tv-ok{grid-column:1/-1;height:52px;padding:0;background:var(--f-blu);border:var(--f-b);border-radius:0!important;box-shadow:2px 2px 0 #000;font:700 17px/19px var(--f-mono);color:#fff;text-transform:uppercase;cursor:pointer;transition:opacity .2s,background-color .2s,color .2s}
+.tv-ok:disabled{background:var(--f-grigio1,#E5E5E5);color:#9a9a9a;box-shadow:none;cursor:default}.tv-ok:not(:disabled):hover{background:#000}
+.tv-cas.no{animation:tvNo .4s}@keyframes tvNo{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.tv-vola{position:fixed;z-index:3000;pointer-events:none}.tv-vola img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 14px 8px rgba(0,0,0,.3))}
+.g-mis.m1:has(.dlg.on) :is(.tav .istr,.lab .cnt,.lab .mi){opacity:0;transition:opacity .2s}
+.g-scen[data-scena]:not(.nofig) .st>:is(.fig,.gamba){left:calc(var(--px) - var(--pl)/2);top:calc(var(--py) - var(--pl)*1.536);width:var(--pl);height:calc(var(--pl)*1.5915)}
+.g-scen[data-scena]:not(.nofig) .st>.ombra{left:calc(var(--px) - 63px);top:calc(var(--py) - 52px);scale:var(--ps,1)}
+.g-scen[data-scena]:not(.nofig) .st>.fum{left:calc(var(--px) - 128px);top:calc(var(--py) - var(--pl)*1.536 - 118px)}
+/* finestra missione nel formato nuovo (Figma 2646:31101): titolo bianco su fondo nero, sottotitolo mono su bianco */
+.g-chiama.nuova .gc-tag{min-width:505px}
+.g-chiama.nuova .gc-tit{max-width:300px;margin-left:auto;margin-right:auto;line-height:0}
+.g-chiama.nuova .gc-tit span{display:inline;padding:4px 10px;background:#000;color:#fff;font:700 36px/41px var(--f-sans);text-transform:uppercase;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.g-chiama.nuova .gc-tema{background:#fff;color:#000;border:var(--f-b);padding:1px 10px}
+.g-chiama.nuova .gc-txt{text-align:center}
+.g-chiama.nuova .gc-ct{text-align:center}
+.g-chiama.nuova .gc-tema{margin-top:-8px;position:relative}
+/* ===== MISSIONE DI GIOVANNA (Figma "INTERAZIONE - task simulata"): la stanza, poi il computer con la mappa di Porta Nuova */
+.g-mis.m5 .bgst{max-width:none;object-fit:cover}
+.g-mis.m5 .dlg .busto .o{filter:brightness(0)}
+/* computer: la stanza resta dietro scurita (copre lo schermo), il portatile è sempre intero */
+.g-mis.m5 .pc .fondo .vela{left:-28px;top:-36px;width:1948px;height:1283px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5));-webkit-backdrop-filter:blur(2.8px);backdrop-filter:blur(2.8px)}
+.g-mis.m5 .pc .schermo{top:50%;bottom:auto;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(calc(var(--mk,1) * var(--z,1)))}
+.g-mis.m5 .lap{left:63px;top:83px;width:1793px;height:1071px;box-sizing:border-box;background:#fff;border:1.9px solid #000;border-radius:42px}
+.g-mis.m5 .cam{left:913px;top:101px;width:93px;height:21px}
+.g-mis.m5 .mens{left:-96px;top:1153px;width:2140px;height:138px;pointer-events:none}
+.g-mis.m5 .scr{left:102px;top:135px;width:1715px;height:966px;overflow:hidden;border-radius:35.5px;border:1.9px solid #000;box-sizing:border-box;background:#e5e5e5}
+.g-mis.m5 .scr>*{position:absolute}
+.g-mis.m5 .scr .map{left:0;top:0;width:1715px;height:966px;max-width:none}   /* esportata dal Figma già ritagliata (Rectangle 183) */
+/* le zone: stesse coordinate del frame, quindi lo svg è spostato come lo schermo */
+.g-mis.m5 .scr .zone{left:-102px;top:-135px;width:1920px;height:1247px;overflow:visible}
+.g-mis.m5 .zone polygon{fill:rgba(221,250,14,0);stroke:rgba(221,250,14,0);stroke-width:2.5;cursor:pointer;transition:fill .2s,stroke .2s;outline:0}
+.g-mis.m5 .zone polygon:hover,.g-mis.m5 .zone polygon:focus-visible,.g-mis.m5 .zone polygon.sel{fill:rgba(221,250,14,.25);stroke:#DDFA0E}
+.g-mis.m5 .zone polygon.vista:not(.sel):not(:hover){stroke:#DDFA0E;stroke-dasharray:6 6}
+.g-mis.m5 .scr .scuro{left:482px;top:0;right:0;bottom:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s}
+.g-mis.m5 .pc.scheda .scr .scuro{opacity:1;pointer-events:auto}
+.g-mis.m5 .scr .ombra-p{left:398px;top:0;width:265px;height:966px;opacity:.4;background:linear-gradient(90deg,#000,rgba(0,0,0,0) 90%);pointer-events:none}
+.g-mis.m5 .pan{left:0;top:0;width:482px;height:966px;box-sizing:border-box;padding:43px 0 0 46px;background:#fff;border-right:1.9px solid #000;overflow:hidden}
+.g-mis.m5 .pan h3{margin:0;font:700 36px/41px var(--f-sans);color:#000;text-transform:uppercase}
+.g-mis.m5 .pan .sot{margin:8px 0 0;font:500 16px/19px var(--f-sans);color:#000}
+.g-mis.m5 .pan h4{margin:51px 0 12px;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis.m5 .crono{position:relative;height:620px;overflow:hidden}
+.g-mis.m5 .crono ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.g-mis.m5 .crono li{display:flex;gap:19px;align-items:center;width:410px;height:163px;box-sizing:border-box;padding:0 14px;background:#fff;border:1.9px solid #000;border-radius:7.6px;animation:gioVoce .4s var(--f-ease)}
+.g-mis.m5 .crono li.ora{background:#EF233C;color:#fff}
+.g-mis.m5 .crono .mn{position:relative;flex:none;width:133px;height:133px;overflow:hidden}
+.g-mis.m5 .crono .mn img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.g-mis.m5 .crono .mn img.dv{left:28px;top:28px;width:76px;height:76px}
+.g-mis.m5 .crono .tt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.g-mis.m5 .crono .tt b{font:700 23px/25px var(--f-mono);text-transform:uppercase}
+.g-mis.m5 .crono .tt i{font:700 16px/19px var(--f-mono);font-style:normal;text-transform:uppercase;color:#fff;background:#000;padding:6px 13px 7px}
+.g-mis.m5 .crono .tt em{font:500 16px/19px var(--f-sans);font-style:normal}
+.g-mis.m5 .crono .sfuma{position:absolute;left:0;bottom:0;width:435px;height:83px;opacity:.4;background:linear-gradient(rgba(0,0,0,0),#000);pointer-events:none}
+@keyframes gioVoce{from{opacity:0;transform:translateY(-14px)}}
+/* budget in alto a destra (Box_Sintomi) */
+.g-mis.m5 .bud{left:1610px;top:166px;width:178px;height:78px}
+.g-mis.m5 .bud .bsh{position:absolute;left:2px;top:2px;width:176px;height:76px;background:#000;border-radius:6px}
+.g-mis.m5 .bud .bin{position:absolute;left:0;top:0;width:176px;height:76px;box-sizing:border-box;padding:15px;background:var(--f-lime);border:1.5px solid #000;border-radius:6px;display:flex;flex-direction:column;gap:3px}
+.g-mis.m5 .bud .bv{display:flex;align-items:center;gap:3px}
+.g-mis.m5 .bud .bv img{width:25px;height:25px}
+.g-mis.m5 .bud .bv b{background:#000;color:#fff;font:700 16px/19px var(--f-mono);padding:3px 10px}
+.g-mis.m5 .bud .bt{font:700 16px/19px var(--f-mono);text-transform:uppercase;color:#000}
+/* scheda della zona: punta verso il contorno; a destra (dx) quando la zona è vicina al pannello */
+.g-mis.m5 .gcard{width:388px;height:443px}
+.g-mis.m5 .gcard[hidden]{display:none}
+.g-mis.m5 .gcard.entra{animation:gioCard .35s var(--f-ease)}
+@keyframes gioCard{from{opacity:0;transform:translateY(10px)}}
+.g-mis.m5 .gcard>*{position:absolute}
+.g-mis.m5 .gsh{left:2px;top:2px;width:388px;height:443px;background:#000;border-radius:6px}
+.g-mis.m5 .gin{left:0;top:0;width:388px;height:443px;box-sizing:border-box;padding:18px;background:#fff;border:1.5px solid #000;border-radius:6px}
+.g-mis.m5 .gph{display:block;width:353px;height:189px;object-fit:cover}
+.g-mis.m5 .gin h4{margin:12px 0 6px;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis.m5 .gtags{display:flex;flex-direction:column;align-items:flex-start}
+.g-mis.m5 .gtags span{font:700 16px/19px var(--f-mono);text-transform:uppercase;color:#fff;padding:6px 10px 7px}
+.g-mis.m5 .gtags .r{background:#EF233C}.g-mis.m5 .gtags .n{background:#000}
+.g-mis.m5 .gin p{margin:14px 0 0;font:500 16px/19px var(--f-sans);color:#1E1E1E}
+.g-mis.m5 .gpt{left:382px;top:203px;width:24px;height:37px}
+.g-mis.m5 .gcard.dx .gpt{left:-18px;transform:scaleX(-1)}
+.g-mis.m5 .gav{left:347px;top:-20px;width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer}
+.g-mis.m5 .gav img{width:60px;height:60px;display:block}
+.g-mis.m5 .gcard.dx .gav{left:-19px}
+.g-mis.m5 .pan{display:flex;flex-direction:column}
+.g-mis.m5 .crono{flex:1;height:auto;margin-right:24px}
+/* la scheda alzata dalla notizia risponde al mouse: passandoci sopra compare il tasto inventario (un clic sulla scheda però non fa niente finché c'è la notizia) */
+body[data-nf~="oper"] #tray .gcard[data-c="oper"],body[data-nf~="fam"] #tray .gcard[data-c="fam"],body[data-nf~="comm"] #tray .gcard[data-c="comm"],body[data-nf~="sing"] #tray .gcard[data-c="sing"],body[data-nf~="asso"] #tray .gcard[data-c="asso"]{pointer-events:auto}
+
+/* tutorial: il fumetto di Paolo sta sopra il fondino del tutorial e non prende i clic (si va avanti cliccando ovunque) */
+.g-fum.tut{z-index:2601;pointer-events:none}
+/* video finale di Paolo: le tre foto (png con bordo e ombra già disegnati) intere dentro lo schermo, niente ritaglio */
+.g-mis.m1 .mvid .ft{box-shadow:none;overflow:visible}
+.g-mis.m1 .mvid .ft img{object-fit:contain;width:100%;height:100%;margin:0}
+.g-mis.m1 .mvid .f1{left:40px;top:600px;width:1000px;height:559px;--r:-6deg}
+.g-mis.m1 .mvid .f2{left:430px;top:0;width:1150px;height:862px;--r:1.2deg}
+.g-mis.m1 .mvid .f3{left:900px;top:470px;width:1050px;height:787px;--r:7deg}
+
+/* la scena che scorre (es. fine della Stecca) va su un suo livello: lo scorrimento non ridisegna tutto */
+.g-mis .w{will-change:transform}
+
+/* ascensore del Bosco, dal 10 al 26: salendo la città si allontana (la vista rimpicciolisce) e i bordi sfumano nella foschia; dura quanto il display */
+.g-mis.m3 .c .foschia{position:absolute;left:0;top:0;width:1920px;height:1247px;pointer-events:none;opacity:0;background:radial-gradient(ellipse 62% 58% at 42% 46%,rgba(236,236,236,0) 55%,#ECECEC 100%)}
+/* dal 10 al 26 c'è il video: la vista e la foschia restano ferme */
+.g-mis.m3 .c.sale2 .mi{opacity:0;pointer-events:none}
+@keyframes salita26{0%{transform:none;filter:none}12%{transform:translateY(-5px)}60%{filter:blur(1.2px)}100%{transform:translateY(60px) scale(.7);filter:blur(.6px);-webkit-mask-size:104% 104%;mask-size:104% 104%}}
+@keyframes foschia26{0%{opacity:0}35%{opacity:1}100%{opacity:1}}
+
+/* casa di Giovanna: le zone ancora da guardare si vedono già (velo giallo che pulsa piano e contorno tratteggiato); al passaggio del mouse si accendono del tutto, quelle viste restano solo tratteggiate */
+.g-mis.m5 .zone polygon:not(.vista):not(.sel):not(:hover):not(:focus-visible){fill:rgba(221,250,14,.16);stroke:#DDFA0E;stroke-dasharray:8 6;animation:zonaPulsa 2.4s ease-in-out infinite}
+.g-mis.m5 .zone polygon:hover,.g-mis.m5 .zone polygon:focus-visible{fill:rgba(221,250,14,.4);stroke:#DDFA0E;stroke-width:4;stroke-dasharray:none}
+.g-mis.m5 .pc.scheda .zone polygon:not(.sel){animation:none}
+@keyframes zonaPulsa{50%{fill:rgba(221,250,14,.34)}}
+@media (prefers-reduced-motion:reduce){.g-mis.m5 .zone polygon{animation:none!important}}
+
+/* istruzioni dei trascinamenti: nelle foto da rivelare il box nero sta appoggiato nell'angolo in alto a sinistra della foto; sparisce appena si comincia a trascinare (anche nelle foglie) */
+.g-mis .rivela .st>.istr{position:absolute;z-index:2;width:max-content;max-width:none;pointer-events:none}
+.g-mis .rivela.tocca .istr,.g-mis.m3 .foglie.tocca .istr{opacity:0}
+
+/* laboratorio di Paolo: mentre parla la stanza è vuota, poi compaiono lui e il tasto del cassetto */
+.g-mis.m1 .lab .st>:is(.fg,.om),.g-mis.m1 .lab .mi{transition:opacity .3s var(--f-ease)}
+.g-mis.m1 .lab.intro .st>:is(.fg,.om),.g-mis.m1 .lab.intro .mi{opacity:0!important;pointer-events:none}
+/* fine della Stecca: Paolo che si gira è una dissolvenza breve, non uno scatto */
+.g-mis.m1 .pao-b,.g-mis.m1 .pao-f{transition:none}   /* si gira con un taglio netto: con la dissolvenza si vedevano due Paolo a metà e sembrava lampeggiare */
+
+/* ===== testi dal Figma CONTENUTI X PROTOTIPO (19/12/2026) */
+/* ingresso missione: sotto il titolo il sottotitolo è testo semplice, senza riquadro */
+.g-chiama.nuova .gc-tema{background:none;border:0;padding:0;margin-top:6px;font:700 16px/19px var(--f-mono);color:#000}
+/* fine missione: titolo su due righe evidenziato in nero, MISSIONE COMPLETATA piccolo sotto */
+.g-mis:is(.m3,.m1,.m5) .fm3-tit{top:548px;white-space:normal;line-height:0}
+.g-mis:is(.m3,.m1,.m5) .fm3-tit span{display:inline;padding:3px 10px;background:#000;color:#fff;font:700 36px/41px var(--f-sans);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.g-mis:is(.m3,.m1,.m5) .fm3-tag{left:606px;top:646px;width:708px;padding:0;background:none;color:#000;font:700 21px/24px var(--f-mono);letter-spacing:.02em}
+.g-mis:is(.m3,.m1,.m5) .fm3-txt{top:705px;gap:22px}
+.g-mis:is(.m3,.m1,.m5) .fm3-rac{margin:0;left:676px;top:630px;width:568px;text-align:center;font:400 20px/23px var(--f-sans);color:#1E1E1E;text-wrap:pretty;opacity:0;visibility:hidden}
+.g-mis:is(.m3,.m1,.m5) :is(.fm3-stelle,.fm3-tit,.fm3-tag,.fm3-txt,.fm3-rac){transition:opacity .35s var(--f-ease),transform .5s var(--f-ease),visibility 0s .35s}
+.g-mis .fmw.rac .fm3-txt{opacity:0;visibility:hidden}
+.g-mis .fmw.rac .fm3-rac{opacity:1;visibility:visible;transition-delay:.15s,.15s,0s}
+.g-mis .fmw.rac :is(.fm3-stelle,.fm3-tit,.fm3-tag){transform:translateY(-62px)}
+.g-mis .fmw.rac .fm3-stelle{transform:translateY(-40px) scale(.8)}
+.g-chiama.nuova .gc-ct{margin-top:12px}.g-chiama.nuova .gc-txt{margin-top:24px}
+.fi-epi p{text-align:center}   /* come nel Figma MAPPA GIOCO - fine */
+.g-chiama.nuova .gc-tit{max-width:none}   /* i titoli vanno a capo solo dove c'è <br>, come nel Figma */
+
+/* scenari passivi: per ora niente fumetto sopra il personaggio (si rimette quando ci saranno i testi giusti) */
+.g-scen .fum{display:none!important}
+
+
+/* prima del tutorial: un velo trasparente prende tutti i clic (il tutorial sta sopra, a 2600) */
+body.g-attesa::after{content:'';position:fixed;inset:0;z-index:2590;cursor:default}
+
+/* fumetto del nuovo personaggio: largo quanto la sua scheda (344 nel Figma), sopra c'è «Ciao, sono …» */
+.g-fum{width:344px;padding:16px 18px 18px}
+.g-fum p{margin-top:11px;font-size:17px;line-height:23px}
+
+/* chiamata di un personaggio: la scheda abbassata non mostra le barre, anche se una scelta o una notizia appena chiusa le stava ancora muovendo (data-su / data-nf) */
+body:is([data-su],[data-nf]) #tray .gcard.call[data-c] .fc-low{opacity:0!important}
+
+/* tutorial, ingresso più dolce (20/12/2026): il velo sfuma in 0,8 s, il box arriva dopo, salendo piano */
+.g-tut.primo.on{transition:opacity .8s var(--f-ease)}
+.g-tut.primo .gt-box{animation:gtPrimo .7s var(--f-ease) .35s backwards}
+@keyframes gtPrimo{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+.g-tut.primo .gt-box.entra .gt-in>*{animation-delay:.45s}
+.g-fum.tut{animation-delay:.1s}
+@media (prefers-reduced-motion:reduce){.g-tut.primo .gt-box{animation:none}}
+
+/* missione di Giovanna (20/12): mentre parla spariscono il tasto Usa e il contatore; le zone già viste diventano rosse; nella scheda della zona la freccia avanti la chiude */
+.g-mis.m5 .casa .mi,.g-mis.m5 .cnt{transition:opacity .3s var(--f-ease),visibility 0s}
+.g-mis.m5.parla .casa .mi,.g-mis.m5.parla .cnt{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--f-ease),visibility 0s .2s}
+.g-mis.m5 .zone polygon.vista:not(.sel):not(:hover):not(:focus-visible){fill:rgba(239,35,60,.22);stroke:var(--f-rosso,#EF233C);stroke-width:2.5;stroke-dasharray:none;animation:none}
+.g-mis.m5 .zone polygon.vista:hover,.g-mis.m5 .zone polygon.vista:focus-visible{fill:rgba(239,35,60,.38);stroke:var(--f-rosso,#EF233C);stroke-width:4;stroke-dasharray:none}
+.g-mis.m5 .gcard,.g-mis.m5 .gin{height:500px}
+.g-mis.m5 .gcard .gva{left:310px;top:422px;position:absolute}
+
+/* Bosco, terrazzo: a 5/5 accanto al secchio compare la freccia avanti (prima la missione finiva da sola dopo un secondo) */
+.g-mis.m3 .foglie .sec-av{position:absolute;left:1706px;top:1000px;z-index:5;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s var(--f-ease),transform .4s var(--f-ease),visibility 0s .3s}
+.g-mis.m3 .foglie.pulito .sec-av{opacity:1;visibility:visible;transform:none;transition-delay:.25s,.25s,0s}
+
+/* Bosco, schermo giallo della reception: i dati del pannello si cliccano e a destra compare l'approfondimento */
+.g-mis.m3 .tel .tel-h{position:absolute;z-index:3;padding:0;margin:0;background:transparent;border:2px solid transparent;border-radius:8px!important;cursor:pointer;transition:border-color .15s,background-color .15s}
+.g-mis.m3 .tel .tel-h:is(:hover,:focus-visible){border-color:var(--f-blu);background:rgba(0,82,254,.08)}
+.g-mis.m3 .tel .tel-h.sel{border-color:var(--f-blu);background:rgba(0,82,254,.14)}
+.g-mis.m3 .tel .tel-box{position:absolute;z-index:4;left:1290px;width:440px;cursor:default}
+.g-mis.m3 .tel .tel-box[hidden]{display:none}
+.g-mis.m3 .tel .tel-box.entra{animation:gioCard .35s var(--f-ease)}
+.g-mis.m3 .tel .tb-sh{position:absolute;left:6px;top:6px;right:-6px;bottom:-6px;background:#000;border-radius:6px!important}
+.g-mis.m3 .tel .tb-in{position:relative;box-sizing:border-box;padding:24px 26px 28px;background:#fff;border:1.5px solid #000;border-radius:6px!important}
+.g-mis.m3 .tel .tb-tag{display:inline-block;padding:6px 10px 7px;background:var(--f-lime);font:700 16px/19px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis.m3 .tel .tb-in h4{margin:14px 0 10px;font:700 23px/25px var(--f-mono);color:#000;text-transform:uppercase}
+.g-mis.m3 .tel .tb-in p{margin:0;font:500 20px/25px var(--f-sans);color:#1E1E1E;text-wrap:pretty}
+
+/* inventario: ogni miniatura leggermente ruotata e spostata (valori dal nome della fonte, in build-game.py: varia) */
+.inv-slot:not(.chiuso):not(.dacogliere)>img{rotate:var(--r,0deg);translate:var(--dx,0px) var(--dy,0px);scale:var(--s,1)}
+
+/* box del ramo rotto: freccia per andare avanti (20 dic) */
+.g-mis.m3 .foglie .icard.warn .ic-in{padding-bottom:88px}
+.g-mis.m3 .foglie .icard.warn .ic-ok{position:absolute;right:18px;bottom:18px;z-index:2}
+
+/* ex artigiano (seconda scena della Stecca): ritratto da dialogo come Armido e Francesco (20 dic) */
+.g-mis .dsc .ea{display:none}
+.g-mis .dsc .ea .fo{left:1217px;top:347px;width:555px;height:587px;filter:brightness(0)}
+.g-mis .dsc .ea .fi{left:1214px;top:345px;width:555px;height:587px}
+.g-mis .dsc[data-parla="paolo"] .ea .fo{filter:brightness(0) invert(1)}
+.g-mis .dsc[data-parla="paolo"] .ea .fi{opacity:.4}
+
+/* scenario di Paolo dopo la missione (stecca-dopo, 21 dic): le fonti sulla piazza */
+.g-scen[data-scena="stecca-dopo"] .ogg.g1{left:880px;top:990px}
+.g-scen[data-scena="stecca-dopo"] .ogg.g2{left:1520px;top:760px}
+.g-scen[data-scena="stecca-dopo"] .ogg.g3{left:690px;top:860px}
+/* Paolo nella nuova Stecca: il disegno in piedi è 627x1612, stessa altezza delle altre scene ma larghezza nelle sue proporzioni (21 dic) */
+.g-scen[data-scena="stecca-dopo"]:not(.nofig) .st>:is(.fig,.gamba){width:calc(var(--pl)*.619);left:calc(var(--px) - var(--pl)*.3095)}
